@@ -6,9 +6,15 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: deploy-update
+  cancel-in-progress: false
+
 jobs:
   update:
-    runs-on: ubuntu-latest
+    # Org self-hosted Mac runner: GitHub-hosted runners bill on private repos.
+    runs-on: [self-hosted, macOS, ARM64]
+    timeout-minutes: 15
     env:
       UPDATE_SOURCE_REPOSITORY: ${{ vars.UPDATE_SOURCE_REPOSITORY || 'hieunc229/mailflare' }}
 
@@ -42,7 +48,8 @@ jobs:
           fi
           git fetch --no-tags upstream
 
-          upstream_branch="$(git remote show upstream | sed -n 's/.*HEAD branch: //p')"
+          # ls-remote --symref is plumbing, so its output is stable on macOS and Linux alike.
+          upstream_branch="$(git ls-remote --symref upstream HEAD | awk '$1 == "ref:" { sub("^refs/heads/", "", $2); print $2; exit }')"
           if [ -z "${upstream_branch}" ]; then
             echo "::error::Could not resolve the default branch of ${UPDATE_SOURCE_REPOSITORY}."
             exit 1
@@ -53,6 +60,9 @@ jobs:
           # Keep the installation repository's commit history while replacing
           # its complete tracked tree with the current upstream tree.
           git read-tree --reset -u "${upstream_ref}"
+          # Keep this installation's own copy of this workflow (it pins the
+          # self-hosted runner); upstream's copy would switch it back.
+          git checkout HEAD -- .github/workflows/deploy-update.yml
           if git diff --cached --quiet; then
             echo "Repository is already up to date."
             exit 0
