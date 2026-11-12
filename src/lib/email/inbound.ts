@@ -6,6 +6,7 @@ import { buildSnippet, parseRawMime } from "@/lib/email/parse";
 import { boundParsedEmail } from "@/lib/email/inbound-limits";
 import { resolveInboundAddress, resolveInboxRuleDestination } from "@/lib/email/routing";
 import { dispatchWebhooks } from "@/lib/email/webhooks";
+import { notifyDiscordNewMail } from "@/lib/email/discord-notify";
 import { getMessageContactNames, upsertContactFromAddress } from "@/lib/contacts/service";
 import { getEmailAddress } from "@/lib/email/address";
 import { sendMailboxAutoReply } from "@/lib/email/auto-reply";
@@ -274,6 +275,7 @@ export async function processInboundMessage(
 			contact,
 			subject: parsed.subject,
 		}));
+		await notifyDiscordNewMail(env, { to: payload.to, from: fromAddr, fromName: contact?.displayName ?? null, subject: parsed.subject });
 	}
 	// Spam and blocked mail carry an unauthenticated From; consumers acting on it would be fooled.
 	if (status !== "spam" && status !== "trash") {
