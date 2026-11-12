@@ -81,3 +81,9 @@ test("off without token or channel, or with a bad channel id; never throws", asy
 	assert.equal(await postMailToDiscord(env, mail, async () => { throw new Error("down"); }), false);
 	assert.equal(await postMailToDiscord(env, mail, async () => new Response("no", { status: 500 })), false);
 });
+
+test("addresses and brackets read naturally: no stray backslashes before ( or <", () => {
+	const h = mailHeader({ ...mail, fromName: null, from: '"Enquiry" <quotes@lillylogiclabs.com>', subject: "Quote (urgent)" });
+	assert.match(h, /From: "Enquiry" <quotes@lillylogiclabs\.com>/);
+	assert.match(h, /Subject: Quote \(urgent\)$/m);
+});

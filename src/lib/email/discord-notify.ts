@@ -26,11 +26,11 @@ const MESSAGE_MAX = 2000;
 const FILES_MAX = 10;
 const UPLOAD_MAX = 9 * 1024 * 1024; // bot uploads cap at 10 MB per message; keep headroom for email.txt
 
-// Header values are untrusted: one line, capped, markdown and links escaped. Pings are stopped by allowed_mentions.
+// Header values are untrusted: one line, capped, markdown and [masked](links) escaped. Pings are stopped by allowed_mentions.
 function line(value: string | null | undefined, max: number): string {
 	const text = String(value ?? "").replace(/[\r\n\t]+/g, " ").replace(/\s+/g, " ").trim();
 	const capped = text.length > max ? `${text.slice(0, max - 1)}…` : text;
-	return capped.replace(/[`*_~|>\\[\]()<]/g, (c) => `\\${c}`);
+	return capped.replace(/[`*_~|\\[\]]/g, (c) => `\\${c}`);
 }
 
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", "#39": "'" };
