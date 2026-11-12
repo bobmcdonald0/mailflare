@@ -64,7 +64,7 @@ interface CloudflareEnv {
 	S3_ACCESS_KEY_ID?: string;
 	S3_SECRET_ACCESS_KEY?: string;
 	CF_TOKEN?: string;
-	/** Optional new-mail alerts to a Discord channel through a bot (src/lib/email/discord-notify.ts). Both required. */
+	/** Optional: every inbound email posted whole to a Discord channel through a bot (src/lib/email/discord-notify.ts). Both required. */
 	DISCORD_BOT_TOKEN?: string;
 	DISCORD_MAIL_CHANNEL_ID?: string;
 	CF_API_KEY?: string;
