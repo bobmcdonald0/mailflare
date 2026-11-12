@@ -13,43 +13,71 @@ await build({
 	stdin: { contents: `export * from "./src/lib/email/discord-notify";`, resolveDir: root, loader: "ts" },
 	bundle: true, platform: "node", format: "esm", outfile: join(outDir, "m.mjs"), logLevel: "silent",
 });
-const { notifyDiscordNewMail, formatNewMailAlert } = await import(pathToFileURL(join(outDir, "m.mjs")).href);
+const { postMailToDiscord, buildMailPost, plainBody, mailHeader } = await import(pathToFileURL(join(outDir, "m.mjs")).href);
 
 const env = { DISCORD_BOT_TOKEN: "bot-token", DISCORD_MAIL_CHANNEL_ID: "1570472612323262634" };
-const mail = { to: "contact@lillylogiclabs.com", from: "asha@client.test", fromName: "Asha Rao", subject: "Quote please" };
+const mail = {
+	envelopeTo: "contact@lillylogiclabs.com", from: "asha@client.test", fromName: "Asha Rao", to: "contact@lillylogiclabs.com",
+	subject: "Quote please", text: "Hi,\nWe need a website.\nThanks", html: null, attachments: [],
+};
+const bytes = (n) => new Uint8Array(n).buffer;
 
-test("posts sender and subject through the bot, with no mentions", async () => {
+test("posts the whole email (headers and body) through the bot as multipart, with no mentions", async () => {
 	const calls = [];
-	const ok = await notifyDiscordNewMail(env, mail, async (url, init) => { calls.push({ url, init }); return new Response("{}", { status: 200 }); });
+	const ok = await postMailToDiscord(env, mail, async (url, init) => { calls.push({ url, init }); return new Response("{}", { status: 200 }); });
 	assert.equal(ok, true);
-	assert.equal(calls.length, 1);
 	assert.equal(calls[0].url, "https://discord.com/api/v10/channels/1570472612323262634/messages");
 	assert.equal(calls[0].init.headers.authorization, "Bot bot-token");
-	const body = JSON.parse(calls[0].init.body);
-	assert.deepEqual(body.allowed_mentions, { parse: [] });
-	assert.match(body.content, /New email to contact@lillylogiclabs\.com/);
-	assert.match(body.content, /From: Asha Rao \(asha@client\.test\)/);
-	assert.match(body.content, /Subject: Quote please/);
+	const payload = JSON.parse(calls[0].init.body.get("payload_json"));
+	assert.deepEqual(payload.allowed_mentions, { parse: [] });
+	assert.match(payload.content, /New email to contact@lillylogiclabs\.com/);
+	assert.match(payload.content, /From: Asha Rao \(asha@client\.test\)/);
+	assert.match(payload.content, /Subject: Quote please/);
+	assert.match(payload.content, /We need a website\.\nThanks/);
+	assert.deepEqual(payload.attachments, []);
 });
 
-test("off without token or channel, or with a bad channel id", async () => {
+test("a long body is cut in the message and sent whole as email.txt", () => {
+	const long = "line\n".repeat(2000);
+	const post = buildMailPost({ ...mail, text: long });
+	assert.ok(post.content.length <= 2000);
+	assert.match(post.content, /Full text in email\.txt/);
+	assert.equal(post.files[0].name, "email.txt");
+	assert.equal(post.files[0].data, long.trim());
+});
+
+test("attachments go along until 10 files or ~9 MB; the rest are named as not attached", () => {
+	const post = buildMailPost({ ...mail, attachments: [
+		{ filename: "brief.pdf", type: "application/pdf", content: bytes(1000) },
+		{ filename: "huge.mov", type: "video/quicktime", content: bytes(20 * 1024 * 1024) },
+		{ filename: "../evil name?.png", type: "image/png", content: bytes(10) },
+	] });
+	assert.deepEqual(post.files.map((f) => f.name), ["brief.pdf", ".._evil name_.png"]);
+	assert.deepEqual(post.skipped, ["huge.mov"]);
+	assert.match(post.content, /Not attached \(too large for Discord\): huge\.mov/);
+});
+
+test("an unstored mail carries its note", () => {
+	assert.match(mailHeader({ ...mail, note: "Not stored in Mailflare: no mailbox or alias for x@y.z." }), /⚠️ Not stored in Mailflare/);
+});
+
+test("HTML-only mail becomes plain text; a code fence in the body cannot break out", () => {
+	assert.equal(plainBody(null, "<style>p{}</style><p>Hello &amp; welcome</p><p>Bye<br>now</p>"), "Hello & welcome\nBye\nnow");
+	const post = buildMailPost({ ...mail, text: "a ``` b" });
+	assert.equal((post.content.match(/```/g) || []).length, 2);
+});
+
+test("header fields cannot add lines or render links", () => {
+	const h = mailHeader({ ...mail, subject: "[click](https://evil.test)\nFrom: fake" });
+	assert.equal(h.split("\n").filter((l) => l.startsWith("From:")).length, 1);
+	assert.doesNotMatch(h, /(^|[^\\])\[click\]\(/);
+});
+
+test("off without token or channel, or with a bad channel id; never throws", async () => {
 	const fail = async () => { throw new Error("must not fetch"); };
-	assert.equal(await notifyDiscordNewMail({}, mail, fail), false);
-	assert.equal(await notifyDiscordNewMail({ DISCORD_BOT_TOKEN: "t" }, mail, fail), false);
-	assert.equal(await notifyDiscordNewMail({ DISCORD_BOT_TOKEN: "t", DISCORD_MAIL_CHANNEL_ID: "../x" }, mail, fail), false);
-});
-
-test("never throws: network error or Discord error returns false", async () => {
-	assert.equal(await notifyDiscordNewMail(env, mail, async () => { throw new Error("down"); }), false);
-	assert.equal(await notifyDiscordNewMail(env, mail, async () => new Response("no", { status: 500 })), false);
-});
-
-test("untrusted mail text cannot ping, link or break lines", () => {
-	const text = formatNewMailAlert({ to: "a@b.c", from: "x@y.z", fromName: "@everyone", subject: "[click](https://evil.test)\n<@123> **hi**" });
-	assert.equal(text.split("\n").length, 3);
-	// @everyone stays as text: allowed_mentions { parse: [] } stops every ping.
-	assert.doesNotMatch(text, /(^|[^\\])\[click\]\(/);
-	assert.doesNotMatch(text, /(^|[^\\])<@123>/);
-	assert.match(formatNewMailAlert({ to: "a", from: "b", subject: "" }), /Subject: \(no subject\)/);
-	assert.ok(formatNewMailAlert({ to: "a", from: "b", subject: "x".repeat(5000) }).length < 700);
+	assert.equal(await postMailToDiscord({}, mail, fail), false);
+	assert.equal(await postMailToDiscord({ DISCORD_BOT_TOKEN: "t" }, mail, fail), false);
+	assert.equal(await postMailToDiscord({ DISCORD_BOT_TOKEN: "t", DISCORD_MAIL_CHANNEL_ID: "../x" }, mail, fail), false);
+	assert.equal(await postMailToDiscord(env, mail, async () => { throw new Error("down"); }), false);
+	assert.equal(await postMailToDiscord(env, mail, async () => new Response("no", { status: 500 })), false);
 });

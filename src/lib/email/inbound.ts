@@ -6,7 +6,7 @@ import { buildSnippet, parseRawMime } from "@/lib/email/parse";
 import { boundParsedEmail } from "@/lib/email/inbound-limits";
 import { resolveInboundAddress, resolveInboxRuleDestination } from "@/lib/email/routing";
 import { dispatchWebhooks } from "@/lib/email/webhooks";
-import { notifyDiscordNewMail } from "@/lib/email/discord-notify";
+import { postMailToDiscord } from "@/lib/email/discord-notify";
 import { getMessageContactNames, upsertContactFromAddress } from "@/lib/contacts/service";
 import { getEmailAddress } from "@/lib/email/address";
 import { sendMailboxAutoReply } from "@/lib/email/auto-reply";
@@ -50,17 +50,21 @@ export async function processInboundMessage(
 	const decision = await resolveInboundAddress(db, payload.to, payload.from);
 
 	// Nothing references the raw object on these paths, so keep it from piling up in storage.
-	const dropRaw = () => env.BUCKET.delete(payload.rawR2Key).catch((error) => console.error(`Raw cleanup failed for ${payload.rawR2Key}`, error));
+	// Mail that will not be stored is still posted to Discord first, so no address goes unseen.
+	const dropRaw = async (note?: string) => {
+		if (note) await postUnstoredMail(env, payload, note);
+		await env.BUCKET.delete(payload.rawR2Key).catch((error) => console.error(`Raw cleanup failed for ${payload.rawR2Key}`, error));
+	};
 
 	if (!decision) {
 		console.warn(`No routing for inbound address: ${payload.to}`);
-		await dropRaw();
+		await dropRaw(`Not stored in Mailflare: no mailbox or alias for ${payload.to}.`);
 		return;
 	}
 
 	if (decision.action === "reject") {
 		console.warn(`Rejected inbound: ${payload.to}`);
-		await dropRaw();
+		await dropRaw("Not stored in Mailflare: rejected by a routing rule.");
 		return;
 	}
 
@@ -68,12 +72,12 @@ export async function processInboundMessage(
 	// destination mailbox there is nothing to store.
 	if (decision.action === "forward" && !decision.keepCopy) {
 		console.info(`Forward ${payload.to} -> ${decision.forwardTo}`);
-		await dropRaw();
+		await dropRaw(`Not stored in Mailflare: forwarded to ${decision.forwardTo}.`);
 		return;
 	}
 
 	if (!decision.mailbox) {
-		await dropRaw();
+		await dropRaw("Not stored in Mailflare: the routing rule has no mailbox.");
 		return;
 	}
 	const [stored] = await db.select({ id: messages.id }).from(messages).where(and(
@@ -269,7 +273,11 @@ export async function processInboundMessage(
 			fromName: contact?.displayName ?? null,
 			subject: parsed.subject,
 		});
-		await notifyDiscordNewMail(env, { to: payload.to, from: fromAddr, fromName: contact?.displayName ?? null, subject: parsed.subject });
+		await postMailToDiscord(env, {
+			envelopeTo: payload.to, from: fromAddr, fromName: contact?.displayName ?? null, to: parsed.toAddr, cc: parsed.ccAddr,
+			replyTo: parsed.replyTo, date: parsed.date, subject: parsed.subject, text: parsed.text, html: parsed.html,
+			attachments: parsed.attachments,
+		});
 	}
 	// Spam and blocked mail carry an unauthenticated From; consumers acting on it would be fooled.
 	if (status !== "spam" && status !== "trash") {
@@ -357,4 +365,20 @@ export async function getMessageMetadataForUser(env: CloudflareEnv, user: Sessio
 		getUnsubscribeUrlFromRawR2Key(env, message.rawR2Key),
 	]);
 	return { attachments, unsubscribeUrl };
+}
+
+/** Posts mail that Mailflare will not store (no mailbox, rejected, forwarded) to Discord, parsed from the raw MIME. */
+async function postUnstoredMail(env: CloudflareEnv, payload: InboundQueueMessage, note: string): Promise<void> {
+	if (!env.DISCORD_BOT_TOKEN || !env.DISCORD_MAIL_CHANNEL_ID) return;
+	try {
+		const raw = await env.BUCKET.get(payload.rawR2Key);
+		if (!raw) return;
+		const parsed = boundParsedEmail(await parseRawMime(await raw.arrayBuffer()));
+		await postMailToDiscord(env, {
+			envelopeTo: payload.to, from: parsed.fromAddr ?? payload.from, to: parsed.toAddr, cc: parsed.ccAddr, replyTo: parsed.replyTo,
+			date: parsed.date, subject: parsed.subject, text: parsed.text, html: parsed.html, attachments: parsed.attachments, note,
+		});
+	} catch (error) {
+		console.error(`Discord post of unstored mail failed for ${payload.to}`, error instanceof Error ? error.message : error);
+	}
 }
