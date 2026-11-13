@@ -11,6 +11,7 @@ import {
 } from "@/lib/backups/service";
 import { getEnv } from "@/lib/cloudflare";
 import { parseBackupSettingsInput } from "./utils";
+import { hasValidSessionMutationOrigin } from "@/lib/auth/origin";
 
 async function requireAdmin(request: Request) {
 	const env = getEnv();
@@ -39,6 +40,7 @@ export async function GET(request: Request) {
 export async function PUT(request: Request) {
 	try {
 		const { env } = await requireAdmin(request);
+		if (!hasValidSessionMutationOrigin(request)) return NextResponse.json({ error: "Invalid origin" }, { status: 403 });
 		const input = parseBackupSettingsInput(await request.json());
 		if (!input) return NextResponse.json({ error: "Invalid backup settings" }, { status: 400 });
 		await updateBackupSettings(env, input);
@@ -51,6 +53,7 @@ export async function PUT(request: Request) {
 export async function POST(request: Request) {
 	try {
 		const { env, user } = await requireAdmin(request);
+		if (!hasValidSessionMutationOrigin(request)) return NextResponse.json({ error: "Invalid origin" }, { status: 403 });
 		const backupId = await createBackupRecord(env, "manual", user.id);
 		await runDatabaseBackup(env, backupId);
 		return NextResponse.json({ backupId });
