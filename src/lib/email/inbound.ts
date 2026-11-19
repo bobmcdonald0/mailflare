@@ -195,6 +195,7 @@ export async function processInboundMessage(
 		threadId = normalizeMessageId(parsed.messageId) ?? newId("thr");
 	}
 
+	const hasUnsubscribe = !!extractUnsubscribeUrlFromRaw(buffer) || !!extractUnsubscribeLinkFromBody(parsed.html, parsed.text);
 	try {
 		const inserted = await db.insert(messages).values({
 			id: messageId,
@@ -218,7 +219,7 @@ export async function processInboundMessage(
 			threadId,
 			inReplyTo: parsed.inReplyTo,
 			references: parsed.references.length ? parsed.references.join(" ") : null,
-			hasUnsubscribe: !!extractUnsubscribeUrlFromRaw(buffer) || !!extractUnsubscribeLinkFromBody(parsed.html, parsed.text),
+			hasUnsubscribe,
 			spamScore: spamAnalysis?.score ?? null,
 			spamVerdict: spamAnalysis?.verdict ?? null,
 			spamSignals: spamAnalysis ? JSON.stringify(spamAnalysis.signals) : null,
@@ -283,6 +284,8 @@ export async function processInboundMessage(
 			envelopeTo: payload.to, from: fromAddr, fromName: contact?.displayName ?? null, to: parsed.toAddr, cc: parsed.ccAddr,
 			replyTo: parsed.replyTo, date: parsed.date, subject: parsed.subject, text: parsed.text, html: parsed.html,
 			attachments: parsed.attachments,
+			// Mail a rule filed into a folder, or bulk mail with an unsubscribe link, is posted without a notification.
+			silent: folderId !== null || hasUnsubscribe,
 		});
 	}
 	// Spam and blocked mail carry an unauthenticated From; consumers acting on it would be fooled.

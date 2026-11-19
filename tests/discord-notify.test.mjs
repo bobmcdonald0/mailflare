@@ -87,3 +87,14 @@ test("addresses and brackets read naturally: no stray backslashes before ( or <"
 	assert.match(h, /From: "Enquiry" <quotes@lillylogiclabs\.com>/);
 	assert.match(h, /Subject: Quote \(urgent\)$/m);
 });
+
+test("silent mail sends SUPPRESS_NOTIFICATIONS (flags 4096); normal mail sends no flags", async () => {
+	const payloadOf = async (extra) => {
+		const calls = [];
+		await postMailToDiscord(env, { ...mail, ...extra }, async (url, init) => { calls.push(init); return new Response("{}", { status: 200 }); });
+		return JSON.parse(calls[0].body.get("payload_json"));
+	};
+	assert.equal((await payloadOf({ silent: true })).flags, 4096);
+	assert.equal("flags" in (await payloadOf({})), false);
+	assert.equal("flags" in (await payloadOf({ silent: false })), false);
+});
