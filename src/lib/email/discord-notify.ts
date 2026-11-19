@@ -1,7 +1,7 @@
 // Every inbound email, posted whole to a Discord channel through a bot (POST /channels/{id}/messages,
 // Authorization: Bot …). Off unless both DISCORD_BOT_TOKEN and DISCORD_MAIL_CHANNEL_ID are set.
 // Headers and body go in the message; a long body goes as email.txt, and attachments ride along up to
-// Discord's upload limit. Never throws: a post must not fail or retry the inbound job.
+// Discord's upload limit. Silent posts (`silent`) are sent with SUPPRESS_NOTIFICATIONS. Never throws: a post must not fail or retry the inbound job.
 import type { AttachmentContent } from "@/lib/email/attachment-types";
 
 type DiscordEnv = { DISCORD_BOT_TOKEN?: string; DISCORD_MAIL_CHANNEL_ID?: string };
@@ -20,8 +20,12 @@ export type MailForDiscord = {
 	attachments?: AttachmentContent[];
 	/** Shown under the headers, e.g. why the mail was not stored. */
 	note?: string | null;
+	/** Post without a notification (Discord SUPPRESS_NOTIFICATIONS); the message is still posted. */
+	silent?: boolean;
 };
 
+// Discord message flag: the post shows without pinging or notifying (@silent).
+const SUPPRESS_NOTIFICATIONS = 1 << 12;
 const MESSAGE_MAX = 2000;
 const FILES_MAX = 10;
 const UPLOAD_MAX = 9 * 1024 * 1024; // bot uploads cap at 10 MB per message; keep headroom for email.txt
@@ -102,7 +106,12 @@ export async function postMailToDiscord(env: DiscordEnv, mail: MailForDiscord, f
 	if (!token || !channel || !/^\d{5,25}$/.test(channel)) return false;
 	try {
 		const post = buildMailPost(mail);
-		const payload = { content: post.content, allowed_mentions: { parse: [] }, attachments: post.files.map((f, id) => ({ id, filename: f.name })) };
+		const payload = {
+			content: post.content,
+			allowed_mentions: { parse: [] },
+			attachments: post.files.map((f, id) => ({ id, filename: f.name })),
+			...(mail.silent ? { flags: SUPPRESS_NOTIFICATIONS } : {}),
+		};
 		const form = new FormData();
 		form.append("payload_json", JSON.stringify(payload));
 		post.files.forEach((f, i) => form.append(`files[${i}]`, new Blob([f.data], { type: f.type }), f.name));
