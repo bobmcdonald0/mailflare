@@ -168,3 +168,78 @@ test("pipelined fetch replies are matched by UID when the server answers out of 
 	}
 	assert.equal(result.nextOffset, null);
 });
+
+// A scripted server for hostile behaviour: `reply(command)` returns the text to send for a command line, or null to stay silent.
+function scriptedServer(reply) {
+	globalThis.__imapConnect = () => {
+		let controller;
+		const readable = new ReadableStream({ start(value) { controller = value; globalThis.__imapController = value; } });
+		const send = (text) => controller.enqueue(new Uint8Array(Buffer.from(text)));
+		send("* OK ready\r\n");
+		const writable = new WritableStream({
+			write(chunk) {
+				for (const line of Buffer.from(chunk).toString().split("\r\n").filter(Boolean)) {
+					const [tag, ...rest] = line.split(" ");
+					const text = reply(rest.join(" "), tag);
+					if (text !== null) send(text);
+				}
+			},
+		});
+		return { readable, writable };
+	};
+}
+const answer = (command, tag) => {
+	if (command.startsWith("UID SEARCH")) return `* SEARCH 1\r\n${tag} OK done\r\n`;
+	if (/RFC822\.SIZE/.test(command)) return `* 1 FETCH (UID 1 RFC822.SIZE 100)\r\n${tag} OK done\r\n`;
+	return `${tag} OK done\r\n`;
+};
+
+test("a literal larger than the size the server declared is refused before it is read", async () => {
+	scriptedServer((command, tag) => /BODY\.PEEK/.test(command) ? "* 1 FETCH (UID 1 FLAGS () BODY[] {999999999}\r\n" : answer(command, tag));
+	await assert.rejects(fetchImapMessages(baseInput), /larger than/i);
+});
+
+test("a literal is capped by the batch budget even when the server declares more", async () => {
+	scriptedServer((command, tag) => {
+		if (/RFC822\.SIZE/.test(command)) return `* 1 FETCH (UID 1 RFC822.SIZE 999999999)\r\n${tag} OK done\r\n`;
+		return /BODY\.PEEK/.test(command) ? "* 1 FETCH (UID 1 FLAGS () BODY[] {999999999}\r\n" : answer(command, tag);
+	});
+	await assert.rejects(fetchImapMessages(baseInput), /larger than/i);
+});
+
+test("a server that never finishes a line is cut off", { timeout: 10_000 }, async () => {
+	scriptedServer((command) => command.startsWith("LOGIN") ? "x".repeat(17 * 1024 * 1024) : null);
+	await assert.rejects(fetchImapMessages(baseInput), /too long/i);
+});
+
+test("a server that stops answering times out instead of holding the connection", async () => {
+	scriptedServer((command, tag) => command.startsWith("UID SEARCH") ? null : answer(command, tag));
+	const started = Date.now();
+	await assert.rejects(fetchImapMessages({ ...baseInput, readTimeoutMs: 100 }), /timed out/i);
+	assert.ok(Date.now() - started < 5000);
+});
+
+test("a message a little larger than the estimated size is still imported", async () => {
+	// Exchange reports an estimated RFC822.SIZE; the real body can be bigger.
+	const body = "Subject: hi\r\n\r\n" + "y".repeat(150);
+	scriptedServer((command, tag) => /BODY\.PEEK/.test(command)
+		? `* 1 FETCH (UID 1 FLAGS () BODY[] {${body.length}}\r\n${body})\r\n${tag} OK done\r\n`
+		: answer(command, tag));
+	const result = await fetchImapMessages(baseInput);
+	assert.equal(result.messages.length, 1);
+});
+
+test("a server that sends a trickle of bytes is cut off by the overall time limit", { timeout: 10_000 }, async () => {
+	let drip;
+	scriptedServer((command) => {
+		if (!command.startsWith("LOGIN")) return null;
+		const controller = globalThis.__imapController;
+		drip = setInterval(() => { try { controller.enqueue(new Uint8Array([120])); } catch { clearInterval(drip); } }, 20);
+		return null;
+	});
+	const started = Date.now();
+	try {
+		await assert.rejects(fetchImapMessages({ ...baseInput, readTimeoutMs: 1000, totalTimeoutMs: 300 }), /timed out/i);
+	} finally { clearInterval(drip); }
+	assert.ok(Date.now() - started < 5000);
+});
