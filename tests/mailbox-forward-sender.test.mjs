@@ -121,3 +121,13 @@ test("the same condition matches for a forward rule and a folder rule", async (t
 	assert.equal(forward?.action, "forward");
 	assert.equal(folder.folderId, "alerts");
 });
+
+test("a forward rule is not applied for a disabled or deleted mailbox owner", async (t) => {
+	const db = await fixture(t, { value: "jobalerts-noreply@example-jobs.test" });
+	const options = { mailboxForwards: { subject: "New jobs for you", from: HEADER_FROM } };
+	assert.equal((await resolveInboundAddress(db, "me@one.test", ENVELOPE, options))?.action, "forward");
+	globalThis.__mailflareNodeEnv.DB.db.exec("UPDATE users SET disabled = 1 WHERE id = 'admin'");
+	assert.equal((await resolveInboundAddress(db, "me@one.test", ENVELOPE, options))?.action, "store", "disabled");
+	globalThis.__mailflareNodeEnv.DB.db.exec("UPDATE users SET disabled = 0, deleted_at = 1 WHERE id = 'admin'");
+	assert.equal((await resolveInboundAddress(db, "me@one.test", ENVELOPE, options))?.action, "store", "deleted");
+});

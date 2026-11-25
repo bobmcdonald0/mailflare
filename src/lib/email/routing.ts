@@ -1,6 +1,6 @@
 import { eq, and, asc, desc } from "drizzle-orm";
 import type { AppDatabase } from "@/db";
-import { domains, folders, mailboxAliases, mailboxes, routingRules } from "@/db/schema";
+import { domains, folders, mailboxAliases, mailboxes, routingRules, users } from "@/db/schema";
 import { getEmailAddress } from "@/lib/email/address";
 import { getMailboxDomainAddresses } from "@/lib/mailboxes/domain-addresses";
 import { isBulkMail, type MailHeaders } from "@/lib/email/bulk-mail";
@@ -120,7 +120,8 @@ export async function resolveInboundAddress(
 
 	if (mailbox) {
 		const resolved = toResolvedMailbox(mailbox, domain.id, domain.hostname);
-		const forward = options.mailboxForwards
+		// An offboarded owner (disabled or deleted) no longer has mail forwarded outside; it is stored as usual.
+		const forward = options.mailboxForwards && await isActiveUser(db, mailbox.userId)
 			? await findMailboxForward(
 				db,
 				mailbox.id,
@@ -168,6 +169,11 @@ export async function resolveInboundAddress(
 	}
 
 	return null;
+}
+
+async function isActiveUser(db: AppDatabase, userId: string): Promise<boolean> {
+	const [user] = await db.select({ disabled: users.disabled, deletedAt: users.deletedAt }).from(users).where(eq(users.id, userId)).limit(1);
+	return !!user && !user.disabled && !user.deletedAt;
 }
 
 /**
