@@ -82,6 +82,8 @@ test("a shared-inbox manager cannot delete the owner's own contact or its avatar
 test("a shared-inbox manager can still delete an ordinary contact", async t => {
 	const f = await fixture(t, "full_access");
 	f.sql.exec("INSERT INTO contacts (id, user_id, email, display_name, source, created_at) VALUES ('c-friend', 'primary', 'friend@example.net', 'Friend', 'inbound', 1)");
+	// A delegate only reaches addresses that appear on the shared mailbox's mail.
+	f.sql.exec("INSERT INTO messages (id, user_id, mailbox_id, direction, from_addr, to_addr, subject, text_body, status, created_at) VALUES ('m-friend', 'primary', 'm-shared', 'inbound', 'friend@example.net', 'shared@one.test', 'Hi', 'b', 'received', 1)");
 	const response = await contactsRoute.DELETE(f.request("/api/contacts?mailboxId=m-shared&address=friend%40example.net", "DELETE"));
 	assert.equal(response.status, 200);
 	assert.equal(f.sql.prepare("SELECT count(*) AS count FROM contacts WHERE id='c-friend'").get().count, 0);

@@ -3,9 +3,11 @@ import { getDb } from "@/db";
 import { requireUser } from "@/lib/auth/cookies";
 import { getEnv } from "@/lib/cloudflare";
 import { BlockDomainError, blockContact, blockSenderDomain } from "@/lib/contacts/service";
+import { normalizeEmailAddress } from "@/lib/email/address";
 import { getMailboxAccessLevel } from "@/lib/mailboxes/access";
 import type { BlockContactRequest } from "./types";
 import { readJsonObject } from "@/lib/http/request";
+import { addressesSeenInMailbox } from "../utils";
 
 export async function POST(request: Request) {
 	const env = getEnv();
@@ -16,9 +18,14 @@ export async function POST(request: Request) {
 		return NextResponse.json({ error: "Mailbox and contact are required" }, { status: 400 });
 	}
 
-	const access = await getMailboxAccessLevel(getDb(env), user, body.mailboxId);
+	const db = getDb(env);
+	const access = await getMailboxAccessLevel(db, user, body.mailboxId);
 	if (!access?.canManage) {
 		return NextResponse.json({ error: "Mailbox not found" }, { status: 404 });
+	}
+	const email = normalizeEmailAddress(body.address);
+	if (!access.isOwner && !(await addressesSeenInMailbox(db, access.mailbox.id, [email], user.id)).has(email)) {
+		return NextResponse.json({ error: "Contact not found" }, { status: 404 });
 	}
 
 	const target = {

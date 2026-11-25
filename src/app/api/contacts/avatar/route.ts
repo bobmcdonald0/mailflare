@@ -59,6 +59,10 @@ export async function POST(request: Request) {
 	const db = getDb(env);
 	const access = await getMailboxAccessLevel(db, user, mailboxId);
 	if (!access?.canManage) return NextResponse.json({ error: "Mailbox not found" }, { status: 404 });
+	// A delegate is not the owner of the address book: like the read side, they may only touch addresses on this mailbox's mail.
+	if (!access.isOwner && !(await addressesSeenInMailbox(db, access.mailbox.id, [email], user.id)).has(email)) {
+		return NextResponse.json({ error: "Contact not found" }, { status: 404 });
+	}
 	const account = await getPersonalIdentityForAddress(db, access.mailbox.userId, email);
 	if (account) {
 		if (account.userId !== user.id) {
@@ -103,6 +107,10 @@ export async function DELETE(request: Request) {
 	const db = getDb(env);
 	const access = await getMailboxAccessLevel(db, user, mailboxId);
 	if (!access?.canManage) return NextResponse.json({ error: "Mailbox not found" }, { status: 404 });
+	// A delegate is not the owner of the address book: like the read side, they may only touch addresses on this mailbox's mail.
+	if (!access.isOwner && !(await addressesSeenInMailbox(db, access.mailbox.id, [email], user.id)).has(email)) {
+		return NextResponse.json({ error: "Contact not found" }, { status: 404 });
+	}
 	const account = await getPersonalIdentityForAddress(db, access.mailbox.userId, email);
 	if (account) {
 		if (account.userId !== user.id) {
