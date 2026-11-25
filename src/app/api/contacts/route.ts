@@ -11,7 +11,7 @@ import { getMailboxAccessLevel } from "@/lib/mailboxes/access";
 import { getPersonalIdentityForAddress, syncPersonalIdentity } from "@/lib/profile/sync";
 import { parseAddress } from "@/lib/utils";
 import type { ContactRequestInput } from "./types";
-import { addressesSeenInMailbox, CONTACTS_LIST_MAX_LIMIT, getContactByEmail, listContacts, parseContactsLimit, saveManualContact, toContactDetails } from "./utils";
+import { addressesSeenInMailbox, CONTACTS_LIST_MAX_LIMIT, getContactByEmail, getContactDetailsData, listContacts, parseContactsLimit, saveManualContact, toContactDetails } from "./utils";
 import { readJsonObject } from "@/lib/http/request";
 
 export async function GET(request: Request) {
@@ -55,6 +55,9 @@ export async function GET(request: Request) {
 	}
 
 	const storedContact = toContactDetails(await getContactByEmail(db, access.mailbox.userId, email));
+	// Phones, addresses, notes and so on from an import: private to the address book's owner. A delegate of a shared
+	// mailbox, even with full access, gets the contact without them. One extra read, single lookup only.
+	const details = storedContact && access.isOwner ? await getContactDetailsData(db, access.mailbox.userId, email) : null;
 	const account = await getPersonalIdentityForAddress(db, access.mailbox.userId, email);
 	const contact = account
 		? {
@@ -68,7 +71,7 @@ export async function GET(request: Request) {
 			}
 		: storedContact;
 	return NextResponse.json({
-		contact: contact ?? {
+		contact: contact ? { ...contact, ...(details ? { details } : {}) } : {
 			email,
 			displayName: null,
 			hasAvatar: false,
@@ -172,6 +175,11 @@ export async function DELETE(request: Request) {
 		return NextResponse.json({ error: "Mailbox not found" }, { status: 404 });
 	}
 
+	// The owner's own address carries their account avatar; only they may remove it, as PATCH requires.
+	const account = await getPersonalIdentityForAddress(db, access.mailbox.userId, email);
+	if (account && account.userId !== user.id) {
+		return NextResponse.json({ error: "Only the account owner can change this contact" }, { status: 403 });
+	}
 	const existing = await getContactByEmail(db, access.mailbox.userId, email);
 	if (existing?.avatarKey) {
 		await deleteAvatarImages(env.BUCKET, existing.avatarKey);

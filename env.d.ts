@@ -33,6 +33,8 @@ interface CloudflareEnv {
 	LOGIN_RATE_LIMIT?: RateLimit;
 	/** Mobile device sign-in (`/api/auth/device`), stricter than the web login. */
 	DEVICE_LOGIN_RATE_LIMIT?: RateLimit;
+	/** CalDAV/CardDAV requests per app password (600 per minute) and writes per user. */
+	DAV_RATE_LIMIT?: RateLimit;
 	/** APNs auth key for the mobile push relay (src/lib/push/native.ts). */
 	APNS_KEY_ID?: string;
 	APNS_TEAM_ID?: string;
@@ -67,6 +69,8 @@ interface CloudflareEnv {
 	/** Optional: every inbound email posted whole to a Discord channel through a bot (src/lib/email/discord-notify.ts). Both required. */
 	DISCORD_BOT_TOKEN?: string;
 	DISCORD_MAIL_CHANNEL_ID?: string;
+	/** Deployed Worker name Email Routing rules target; defaults to "mailflare". */
+	CF_EMAIL_WORKER_NAME?: string;
 	CF_API_KEY?: string;
 	CF_EMAIL?: string;
 	TURNSTILE_SECRET_KEY?: string;

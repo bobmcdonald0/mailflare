@@ -5,6 +5,7 @@ import { verifyInboundSignature, verifyInboundSignatureV2 } from "@/lib/email/in
 import { inboundAttachmentLimitReasonFromRaw } from "@/lib/email/inbound-attachments";
 import { RequestBodyTooLargeError } from "@/lib/http/errors";
 import { readRawBody } from "@/lib/http/request";
+import { readHeaderMap } from "@/lib/email/provider-trace";
 
 export const dynamic = "force-dynamic";
 
@@ -55,8 +56,11 @@ export async function POST(request: Request) {
 	} catch {
 		// The header map is advisory; the raw message is authoritative.
 	}
+	// A relay that sends no map (`{}` or no header) still gets the plain headers read from the message.
+	if (!headers || Object.keys(headers).length === 0) headers = readHeaderMap(raw);
 
-	let forwardTo: string | null = null;
+	// A keep-copy forward rule and account forwarding can both ask for a forward.
+	const forwardToAll: string[] = [];
 	let forwardHeaders: Record<string, string> = {};
 	const result = await intakeIncomingMail(
 		env,
@@ -64,11 +68,13 @@ export async function POST(request: Request) {
 		{
 			// The relay performs the forward on the live message; report it as done so keep-copy applies.
 			forward: async (destination, extra) => {
-				forwardTo = destination;
+				forwardToAll.push(destination);
 				forwardHeaders = extra;
 				return true;
 			},
 		},
 	);
-	return NextResponse.json({ ...result, forwardTo, forwardHeaders });
+	// Relays deployed before forwardToAll only read forwardTo, which keeps its old value (the last one).
+	const forwardTo = forwardToAll.at(-1) ?? null;
+	return NextResponse.json({ ...result, forwardTo, forwardToAll, forwardHeaders });
 }
