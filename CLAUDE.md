@@ -65,7 +65,7 @@ New/renamed/removed table → same change updates `BACKUP_TABLES` + `INTERNAL_TA
 - JMAP `email-query.ts`: unsupported filter → throw `unsupportedFilter`, never drop silently.
 - Self-update (`deploy-update.yml`) does not migrate. `checks.yml` runs only on the upstream repo; CI here is `[self-hosted, macOS, ARM64]`.
 - Promotions: `messages.category` is `'promotions'` | `'primary'` | null; predicates mean promotions-or-not, never non-null. `detectBulkMail` is the one bulk detector.
-- DMARC/TLS-RPT: `mailflare-reports@<domain>` is a reserved address, never a mailbox (`resolveIncomingMail` → `report`). Bounce suppression gated by `app_settings.suppression_mode`.
+- DMARC/TLS-RPT: `mailflare-reports@<domain>` is a reserved address, never a mailbox (`resolveIncomingMail` → `report`). Bounce suppression gated by `app_settings.suppression_mode`; DSNs count toward confirmation only when the receiving side saw DMARC pass.
 - DAV: `dav_changes`/`dav_sync_state` written only by triggers. Inbound retries on missing column/table (migration pending) every 300 s.
 
 ## Conventions
