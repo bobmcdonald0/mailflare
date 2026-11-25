@@ -1,10 +1,9 @@
-import { and, eq, gt, ne } from "drizzle-orm";
+import { and, eq, gt, inArray, ne } from "drizzle-orm";
 import { revokeAllAppPasswords } from "@/lib/auth/app-passwords";
 import { revokeAllDeviceKeys } from "@/lib/auth/device-keys";
 import { newId } from "@/lib/ids";
 import { getDb } from "@/db";
-import { sessions, users } from "@/db/schema";
-import { adminApiKeyRevocations } from "@/lib/api/admin-key-revocation";
+import { agentSendApprovals, apiKeys, sessions, users } from "@/db/schema";
 
 export const SESSION_COOKIE = "ep_session";
 const SESSION_DAYS = 30;
@@ -85,15 +84,26 @@ export async function deleteUserSessions(env: CloudflareEnv, userId: string, kee
 	const db = getDb(env);
 	await revokeAllDeviceKeys(env, userId);
 	await revokeAllAppPasswords(env, userId);
-	// Administrative keys outlive no credential reset: whoever minted one with a stolen session loses it with the session.
-	const adminKeyRevocations = await adminApiKeyRevocations(db, userId);
-	if (adminKeyRevocations.length) await db.batch(adminKeyRevocations as [typeof adminKeyRevocations[number], ...typeof adminKeyRevocations]);
+	// A key minted from a stolen session would otherwise outlive the credential reset that signs that session out.
+	await revokeAllApiKeys(env, userId);
 	if (keepToken) {
 		const keepHash = await hashSessionToken(keepToken);
 		await db.delete(sessions).where(and(eq(sessions.userId, userId), ne(sessions.tokenHash, keepHash)));
 		return;
 	}
 	await db.delete(sessions).where(eq(sessions.userId, userId));
+}
+
+/** Deletes every API key of the user (any kind or scope) and cancels the send approvals those keys requested. */
+async function revokeAllApiKeys(env: CloudflareEnv, userId: string): Promise<void> {
+	const db = getDb(env);
+	const ids = (await db.select({ id: apiKeys.id }).from(apiKeys).where(eq(apiKeys.userId, userId))).map((row) => row.id);
+	// D1 allows 100 bound parameters per statement.
+	for (let offset = 0; offset < ids.length; offset += 50) {
+		const chunk = ids.slice(offset, offset + 50);
+		await db.update(agentSendApprovals).set({ status: "cancelled" }).where(and(inArray(agentSendApprovals.requestKeyId, chunk), eq(agentSendApprovals.status, "pending")));
+		await db.delete(apiKeys).where(and(eq(apiKeys.userId, userId), inArray(apiKeys.id, chunk)));
+	}
 }
 
 /** The session token a request carries, from the Bearer header or the cookie. */

@@ -249,7 +249,7 @@ test("a limiter that throws does not lock everyone out", async (t) => {
 	assert.equal(result.keyId, "dav");
 });
 
-test("deleteUserSessions revokes app passwords, device keys and JMAP-only keys, and nothing else", async (t) => {
+test("deleteUserSessions revokes every API key of the user, and nothing of other users", async (t) => {
 	const { database, env } = await fixture(t);
 	await addKey(database, { id: "app-dav", kind: "app", scopes: ["dav"] });
 	await addKey(database, { id: "app-jmap", kind: "app", scopes: ["jmap"] });
@@ -263,7 +263,7 @@ test("deleteUserSessions revokes app passwords, device keys and JMAP-only keys, 
 	await addKey(database, { id: "other-jmap", userId: "u2", kind: "legacy", scopes: ["jmap"] });
 
 	await deleteUserSessions(env, "u1");
-	assert.deepEqual(keyIds(database), ["api-cal", "api-read", "mcp", "old-mixed", "other-app", "other-jmap"]);
+	assert.deepEqual(keyIds(database), ["other-app", "other-jmap"]);
 });
 
 test("revoking more than D1's 100 bound parameters of app passwords still ends every session", async (t) => {
@@ -301,13 +301,14 @@ test("a revoked app password stops working at once, even from a warm cache", asy
 	assert.equal(await authenticateAppPassword(env, { secret: key.fullKey, protocol: "caldav", clientIp: null }), null);
 });
 
-test("a mixed legacy key survives every password-related revocation; jmap-only and app keys do not", async (t) => {
+test("every key of the user is revoked with the sign-in, whatever its scopes; other users keep theirs", async (t) => {
 	const { database, env } = await fixture(t);
 	for (const [id, scopes] of [["send-jmap", ["send", "jmap"]], ["read-jmap", ["read", "jmap"]], ["wild", ["jmap", "calendar:read"]]]) await addKey(database, { id, kind: "legacy", scopes });
 	await addKey(database, { id: "jmap-only", kind: "legacy", scopes: ["jmap"] });
 	await addKey(database, { id: "app", kind: "app", scopes: ["jmap"] });
+	await addKey(database, { id: "other", userId: "u2", kind: "legacy", scopes: ["read", "jmap"] });
 	await deleteUserSessions(env, "u1", "keep-this-session");
-	assert.deepEqual(keyIds(database), ["read-jmap", "send-jmap", "wild"]);
+	assert.deepEqual(keyIds(database), ["other"]);
 });
 
 test("2FA enable, passkey recovery, admin reset, v1 admin reset and password reset all revoke through deleteUserSessions", () => {
