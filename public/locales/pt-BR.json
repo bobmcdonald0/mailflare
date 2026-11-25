@@ -699,6 +699,8 @@
 	"appPasswords.chooseProtocol": "Escolha pelo menos uma finalidade para esta senha de aplicativo.",
 	"appPasswords.stepUpTitle": "Confirme para criar uma senha de aplicativo",
 	"appPasswords.stepUpDescription": "Uma senha de aplicativo permite entrar sem a sua senha nem uma segunda etapa. Confirme que é você antes de criar uma.",
+	"apiKeys.stepUpTitle": "Confirm to create an API key",
+	"apiKeys.stepUpDescription": "An API key keeps working after you sign out. Confirm it is you before creating one.",
 	"appPasswords.createdTitle": "Senha de aplicativo criada",
 	"appPasswords.shownOnce": "Copie esta senha agora. Ela é exibida uma única vez e você pode revogá-la na lista abaixo.",
 	"appPasswords.jmapDiscovery": "A descoberta de sessão JMAP fica em {url}.",

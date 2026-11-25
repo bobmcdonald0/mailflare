@@ -692,6 +692,8 @@
 	"appPasswords.chooseProtocol": "کم از کم ایک چیز منتخب کریں جس کے لیے یہ ایپ پاس ورڈ استعمال ہو سکے۔",
 	"appPasswords.stepUpTitle": "ایپ پاس ورڈ بنانے کی تصدیق کریں",
 	"appPasswords.stepUpDescription": "ایپ پاس ورڈ آپ کے پاس ورڈ یا دوسرے مرحلے کے بغیر سائن ان کرتا ہے۔ بنانے سے پہلے تصدیق کریں کہ یہ آپ ہی ہیں۔",
+	"apiKeys.stepUpTitle": "Confirm to create an API key",
+	"apiKeys.stepUpDescription": "An API key keeps working after you sign out. Confirm it is you before creating one.",
 	"appPasswords.createdTitle": "ایپ پاس ورڈ بن گیا",
 	"appPasswords.shownOnce": "یہ پاس ورڈ ابھی کاپی کر لیں۔ یہ صرف ایک بار دکھایا جاتا ہے، اور آپ اسے نیچے دی گئی فہرست سے منسوخ کر سکتے ہیں۔",
 	"appPasswords.jmapDiscovery": "JMAP سیشن ڈسکوری {url} پر ہے۔",

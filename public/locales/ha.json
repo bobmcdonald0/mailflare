@@ -694,6 +694,8 @@
 	"appPasswords.chooseProtocol": "Zaɓi aƙalla abu ɗaya da za a iya amfani da wannan kalmar sirri ta manhaja a kai.",
 	"appPasswords.stepUpTitle": "Tabbatar don ƙirƙirar kalmar sirri ta manhaja",
 	"appPasswords.stepUpDescription": "Kalmar sirri ta manhaja tana shiga ba tare da kalmar sirrinka ko mataki na biyu ba. Tabbatar kai ne kafin ƙirƙirar ɗaya.",
+	"apiKeys.stepUpTitle": "Confirm to create an API key",
+	"apiKeys.stepUpDescription": "An API key keeps working after you sign out. Confirm it is you before creating one.",
 	"appPasswords.createdTitle": "An ƙirƙiri kalmar sirri ta manhaja",
 	"appPasswords.shownOnce": "Kwafi wannan kalmar sirri yanzu. Ana nuna ta sau ɗaya kawai, kuma za ka iya soke ta daga jerin da ke ƙasa.",
 	"appPasswords.jmapDiscovery": "Gano zaman JMAP yana a {url}.",

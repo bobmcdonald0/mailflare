@@ -694,6 +694,8 @@
 	"appPasswords.chooseProtocol": "இந்த ஆப் கடவுச்சொல்லைப் பயன்படுத்தக்கூடிய ஒன்றையாவது தேர்ந்தெடுக்கவும்.",
 	"appPasswords.stepUpTitle": "ஆப் கடவுச்சொல்லை உருவாக்க உறுதிசெய்யவும்",
 	"appPasswords.stepUpDescription": "ஆப் கடவுச்சொல் உங்கள் கடவுச்சொல்லோ இரண்டாவது படியோ இல்லாமல் உள்நுழைகிறது. ஒன்றை உருவாக்கும் முன் அது நீங்கள்தான் என்பதை உறுதிசெய்யவும்.",
+	"apiKeys.stepUpTitle": "Confirm to create an API key",
+	"apiKeys.stepUpDescription": "An API key keeps working after you sign out. Confirm it is you before creating one.",
 	"appPasswords.createdTitle": "ஆப் கடவுச்சொல் உருவாக்கப்பட்டது",
 	"appPasswords.shownOnce": "இந்தக் கடவுச்சொல்லை இப்போதே நகலெடுக்கவும். இது ஒரு முறை மட்டுமே காட்டப்படும், கீழுள்ள பட்டியலிலிருந்து இதைத் திரும்பப்பெறலாம்.",
 	"appPasswords.jmapDiscovery": "JMAP அமர்வுக் கண்டறிதல் {url} இல் உள்ளது.",

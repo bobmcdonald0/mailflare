@@ -50,6 +50,11 @@ export async function PATCH(request: Request, { params }: AdminAccountRouteParam
 	if (account.id === auth.userId && parsed.data.forwardingEmail !== undefined && parsed.data.forwardingEmail !== account.forwardingEmail) {
 		return NextResponse.json({ error: "Change your own forwarding address from the web app, where it asks you to confirm it is you", code: "verification_required" }, { status: 403 });
 	}
+	// A key minted from a hijacked session must not be able to take over the account that minted it.
+	// Resetting another account's password is the delegated authority; the owner's own goes through the web app.
+	if (account.id === auth.userId && parsed.data.password) {
+		return NextResponse.json({ error: "Change your own password from the web app, where it asks you to confirm it is you", code: "verification_required" }, { status: 403 });
+	}
 	try {
 		await updateAccountCredentials(db, id, { name: parsed.data.name, password: parsed.data.password ?? null });
 	} catch (error) {

@@ -699,6 +699,8 @@
 	"appPasswords.chooseProtocol": "Elige al menos un uso para esta contraseña de aplicación.",
 	"appPasswords.stepUpTitle": "Confirmar para crear una contraseña de aplicación",
 	"appPasswords.stepUpDescription": "Una contraseña de aplicación inicia sesión sin tu contraseña ni un segundo paso. Confirma que eres tú antes de crear una.",
+	"apiKeys.stepUpTitle": "Confirm to create an API key",
+	"apiKeys.stepUpDescription": "An API key keeps working after you sign out. Confirm it is you before creating one.",
 	"appPasswords.createdTitle": "Contraseña de aplicación creada",
 	"appPasswords.shownOnce": "Copia esta contraseña ahora. Solo se muestra una vez y puedes revocarla desde la lista de abajo.",
 	"appPasswords.jmapDiscovery": "La detección de sesión JMAP está en {url}.",

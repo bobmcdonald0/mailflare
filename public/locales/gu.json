@@ -694,6 +694,8 @@
 	"appPasswords.chooseProtocol": "આ ઍપ પાસવર્ડ માટે ઓછામાં ઓછો એક ઉપયોગ પસંદ કરો.",
 	"appPasswords.stepUpTitle": "ઍપ પાસવર્ડ બનાવવા માટે પુષ્ટિ કરો",
 	"appPasswords.stepUpDescription": "ઍપ પાસવર્ડ તમારા પાસવર્ડ કે બીજા પગલા વિના સાઇન ઇન કરે છે. બનાવતા પહેલાં પુષ્ટિ કરો કે તે તમે જ છો.",
+	"apiKeys.stepUpTitle": "Confirm to create an API key",
+	"apiKeys.stepUpDescription": "An API key keeps working after you sign out. Confirm it is you before creating one.",
 	"appPasswords.createdTitle": "ઍપ પાસવર્ડ બનાવાયો",
 	"appPasswords.shownOnce": "આ પાસવર્ડ હમણાં જ કૉપિ કરો. તે ફક્ત એક જ વાર બતાવાય છે, અને તમે તેને નીચેની યાદીમાંથી રદ કરી શકો છો.",
 	"appPasswords.jmapDiscovery": "JMAP સત્ર શોધ {url} પર છે.",

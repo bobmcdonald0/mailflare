@@ -4,6 +4,7 @@ import { revokeAllDeviceKeys } from "@/lib/auth/device-keys";
 import { newId } from "@/lib/ids";
 import { getDb } from "@/db";
 import { sessions, users } from "@/db/schema";
+import { adminApiKeyRevocations } from "@/lib/api/admin-key-revocation";
 
 export const SESSION_COOKIE = "ep_session";
 const SESSION_DAYS = 30;
@@ -84,6 +85,9 @@ export async function deleteUserSessions(env: CloudflareEnv, userId: string, kee
 	const db = getDb(env);
 	await revokeAllDeviceKeys(env, userId);
 	await revokeAllAppPasswords(env, userId);
+	// Administrative keys outlive no credential reset: whoever minted one with a stolen session loses it with the session.
+	const adminKeyRevocations = await adminApiKeyRevocations(db, userId);
+	if (adminKeyRevocations.length) await db.batch(adminKeyRevocations as [typeof adminKeyRevocations[number], ...typeof adminKeyRevocations]);
 	if (keepToken) {
 		const keepHash = await hashSessionToken(keepToken);
 		await db.delete(sessions).where(and(eq(sessions.userId, userId), ne(sessions.tokenHash, keepHash)));

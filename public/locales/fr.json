@@ -699,6 +699,8 @@
 	"appPasswords.chooseProtocol": "Choisissez au moins un usage pour ce mot de passe d'application.",
 	"appPasswords.stepUpTitle": "Confirmer la création d'un mot de passe d'application",
 	"appPasswords.stepUpDescription": "Un mot de passe d'application permet de se connecter sans votre mot de passe ni seconde étape. Confirmez que c'est bien vous avant d'en créer un.",
+	"apiKeys.stepUpTitle": "Confirm to create an API key",
+	"apiKeys.stepUpDescription": "An API key keeps working after you sign out. Confirm it is you before creating one.",
 	"appPasswords.createdTitle": "Mot de passe d'application créé",
 	"appPasswords.shownOnce": "Copiez ce mot de passe maintenant. Il n'est affiché qu'une seule fois, et vous pouvez le révoquer depuis la liste ci-dessous.",
 	"appPasswords.jmapDiscovery": "La découverte de session JMAP se trouve à {url}.",

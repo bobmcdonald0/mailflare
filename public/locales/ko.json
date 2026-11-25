@@ -693,6 +693,8 @@
 	"appPasswords.chooseProtocol": "이 앱 비밀번호의 용도를 하나 이상 선택하세요.",
 	"appPasswords.stepUpTitle": "앱 비밀번호 만들기 확인",
 	"appPasswords.stepUpDescription": "앱 비밀번호는 비밀번호나 2단계 인증 없이 로그인합니다. 만들기 전에 본인임을 확인하세요.",
+	"apiKeys.stepUpTitle": "Confirm to create an API key",
+	"apiKeys.stepUpDescription": "An API key keeps working after you sign out. Confirm it is you before creating one.",
 	"appPasswords.createdTitle": "앱 비밀번호를 만들었습니다",
 	"appPasswords.shownOnce": "지금 이 비밀번호를 복사하세요. 한 번만 표시되며, 아래 목록에서 해지할 수 있습니다.",
 	"appPasswords.jmapDiscovery": "JMAP 세션 검색 주소는 {url}입니다.",

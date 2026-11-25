@@ -692,6 +692,8 @@
 	"appPasswords.chooseProtocol": "এই অ্যাপ পাসওয়ার্ড কীসের জন্য ব্যবহার করা যাবে, অন্তত একটি বেছে নিন।",
 	"appPasswords.stepUpTitle": "অ্যাপ পাসওয়ার্ড তৈরির জন্য নিশ্চিত করুন",
 	"appPasswords.stepUpDescription": "অ্যাপ পাসওয়ার্ড আপনার পাসওয়ার্ড বা দ্বিতীয় ধাপ ছাড়াই সাইন ইন করে। তৈরি করার আগে নিশ্চিত করুন যে এটি আপনি।",
+	"apiKeys.stepUpTitle": "Confirm to create an API key",
+	"apiKeys.stepUpDescription": "An API key keeps working after you sign out. Confirm it is you before creating one.",
 	"appPasswords.createdTitle": "অ্যাপ পাসওয়ার্ড তৈরি হয়েছে",
 	"appPasswords.shownOnce": "এখনই এই পাসওয়ার্ড কপি করুন। এটি একবারই দেখানো হয়, এবং নিচের তালিকা থেকে আপনি এটি প্রত্যাহার করতে পারবেন।",
 	"appPasswords.jmapDiscovery": "JMAP সেশন ডিসকভারি {url}-এ।",

@@ -692,6 +692,8 @@
 	"appPasswords.chooseProtocol": "हा अ‍ॅप पासवर्ड कशासाठी वापरता येईल ते किमान एक निवडा.",
 	"appPasswords.stepUpTitle": "अ‍ॅप पासवर्ड तयार करण्यासाठी पुष्टी करा",
 	"appPasswords.stepUpDescription": "अ‍ॅप पासवर्ड तुमच्या पासवर्डशिवाय किंवा दुसऱ्या टप्प्याशिवाय साइन इन करतो. तयार करण्यापूर्वी तुम्हीच आहात याची पुष्टी करा.",
+	"apiKeys.stepUpTitle": "Confirm to create an API key",
+	"apiKeys.stepUpDescription": "An API key keeps working after you sign out. Confirm it is you before creating one.",
 	"appPasswords.createdTitle": "अ‍ॅप पासवर्ड तयार झाला",
 	"appPasswords.shownOnce": "हा पासवर्ड आताच कॉपी करा. तो फक्त एकदाच दाखवला जातो आणि तुम्ही तो खालील यादीतून रद्द करू शकता.",
 	"appPasswords.jmapDiscovery": "JMAP सत्र शोध {url} वर आहे.",

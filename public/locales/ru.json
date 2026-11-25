@@ -704,6 +704,8 @@
 	"appPasswords.chooseProtocol": "Выберите хотя бы одну возможность для этого пароля приложения.",
 	"appPasswords.stepUpTitle": "Подтвердите создание пароля приложения",
 	"appPasswords.stepUpDescription": "Пароль приложения позволяет войти без вашего пароля и без второго шага. Подтвердите, что это вы, прежде чем создавать его.",
+	"apiKeys.stepUpTitle": "Confirm to create an API key",
+	"apiKeys.stepUpDescription": "An API key keeps working after you sign out. Confirm it is you before creating one.",
 	"appPasswords.createdTitle": "Пароль приложения создан",
 	"appPasswords.shownOnce": "Скопируйте этот пароль сейчас. Он показывается только один раз, а отозвать его можно в списке ниже.",
 	"appPasswords.jmapDiscovery": "Обнаружение сеанса JMAP находится по адресу {url}.",

@@ -689,6 +689,8 @@
 	"appPasswords.chooseProtocol": "请至少选择一项此应用专用密码的用途。",
 	"appPasswords.stepUpTitle": "确认创建应用专用密码",
 	"appPasswords.stepUpDescription": "应用专用密码无需你的密码或第二步验证即可登录。创建之前，请先确认是你本人操作。",
+	"apiKeys.stepUpTitle": "Confirm to create an API key",
+	"apiKeys.stepUpDescription": "An API key keeps working after you sign out. Confirm it is you before creating one.",
 	"appPasswords.createdTitle": "应用专用密码已创建",
 	"appPasswords.shownOnce": "请立即复制此密码。它只显示一次，你可以在下方列表中撤销它。",
 	"appPasswords.jmapDiscovery": "JMAP 会话发现地址为 {url}。",

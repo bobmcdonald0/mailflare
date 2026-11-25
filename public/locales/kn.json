@@ -694,6 +694,8 @@
 	"appPasswords.chooseProtocol": "ಈ ಆ್ಯಪ್ ಪಾಸ್‌ವರ್ಡ್ ಬಳಸಬಹುದಾದ ಕನಿಷ್ಠ ಒಂದು ಆಯ್ಕೆಯನ್ನು ಆರಿಸಿ.",
 	"appPasswords.stepUpTitle": "ಆ್ಯಪ್ ಪಾಸ್‌ವರ್ಡ್ ರಚಿಸಲು ದೃಢೀಕರಿಸಿ",
 	"appPasswords.stepUpDescription": "ಆ್ಯಪ್ ಪಾಸ್‌ವರ್ಡ್ ನಿಮ್ಮ ಪಾಸ್‌ವರ್ಡ್ ಅಥವಾ ಎರಡನೇ ಹಂತವಿಲ್ಲದೆ ಸೈನ್ ಇನ್ ಆಗುತ್ತದೆ. ರಚಿಸುವ ಮೊದಲು ಇದು ನೀವೇ ಎಂದು ದೃಢೀಕರಿಸಿ.",
+	"apiKeys.stepUpTitle": "Confirm to create an API key",
+	"apiKeys.stepUpDescription": "An API key keeps working after you sign out. Confirm it is you before creating one.",
 	"appPasswords.createdTitle": "ಆ್ಯಪ್ ಪಾಸ್‌ವರ್ಡ್ ರಚಿಸಲಾಗಿದೆ",
 	"appPasswords.shownOnce": "ಈ ಪಾಸ್‌ವರ್ಡ್ ಅನ್ನು ಈಗಲೇ ನಕಲಿಸಿ. ಇದನ್ನು ಒಮ್ಮೆ ಮಾತ್ರ ತೋರಿಸಲಾಗುತ್ತದೆ, ಮತ್ತು ಕೆಳಗಿನ ಪಟ್ಟಿಯಿಂದ ಅದನ್ನು ಹಿಂಪಡೆಯಬಹುದು.",
 	"appPasswords.jmapDiscovery": "JMAP ಸೆಷನ್ ಅನ್ವೇಷಣೆ {url} ನಲ್ಲಿದೆ.",
