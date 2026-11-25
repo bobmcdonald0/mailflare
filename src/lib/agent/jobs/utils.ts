@@ -63,26 +63,29 @@ export async function processAgentDraftJob(env: CloudflareEnv, jobId: string) {
 		mysql ? sql`1 = 1` : sql`NOT EXISTS (SELECT 1 FROM agent_jobs active WHERE active.mailbox_id = ${job.mailboxId} AND active.id <> ${jobId} AND active.status = 'running' AND active.lease_until > ${nowSeconds})`,
 	)).returning({ id: agentJobs.id });
 	if (!claimed.length) return;
-	const skip = async (reason: string) => db.update(agentJobs).set({ status: "skipped", reason, leaseUntil: null }).where(eq(agentJobs.id, jobId));
+	// Skipping before the model runs makes no paid call, so it gives back this claim's attempt; later skips keep it.
+	const skip = async (reason: string, refund = false) => db.update(agentJobs).set({ status: "skipped", reason, leaseUntil: null, ...(refund ? { attempts: job.attempts } : {}) }).where(eq(agentJobs.id, jobId));
 	try {
-		if (!await getAgentEnabled(env)) return void await skip("Assistant disabled");
+		if (!await getAgentEnabled(env)) return void await skip("Assistant disabled", true);
 		const [settings] = await db.select().from(mailboxAgentSettings).where(eq(mailboxAgentSettings.mailboxId, job.mailboxId)).limit(1);
 		const [source] = await db.select().from(messages).where(eq(messages.id, job.sourceMessageId)).limit(1);
 		const [reviewer] = await db.select().from(users).where(eq(users.id, job.reviewerUserId)).limit(1);
-		if (!settings?.autoDraftEnabled || !source || source.status !== "received" || !reviewer || reviewer.disabled) return void await skip("Settings, source, or reviewer changed");
-		if (!(await getMailboxAccessLevel(db, reviewer, job.mailboxId))?.canSendOnBehalf) return void await skip("Reviewer lost send permission");
+		if (!settings?.autoDraftEnabled || !source || source.status !== "received" || !reviewer || reviewer.disabled) return void await skip("Settings, source, or reviewer changed", true);
+		if (!(await getMailboxAccessLevel(db, reviewer, job.mailboxId))?.canSendOnBehalf) return void await skip("Reviewer lost send permission", true);
 		const [mailbox] = await db.select({ autoReplyEnabled: mailboxes.autoReplyEnabled }).from(mailboxes).where(eq(mailboxes.id, job.mailboxId)).limit(1);
-		if (mailbox?.autoReplyEnabled) return void await skip("Out-of-office reply is enabled");
+		if (mailbox?.autoReplyEnabled) return void await skip("Out-of-office reply is enabled", true);
 		const since = new Date(); since.setUTCHours(0, 0, 0, 0);
-		const [usage] = await db.select({ count: sql<number>`count(*)` }).from(agentJobs).where(and(eq(agentJobs.mailboxId, job.mailboxId), eq(agentJobs.status, "completed"), gte(agentJobs.createdAt, since)));
-		if ((usage?.count ?? 0) >= settings.dailyLimit) return void await skip("Daily draft limit reached");
+		// The limit caps paid model calls, so it counts attempts, not completed drafts: a job that fails or retries after
+		// the model ran has still spent one, whatever its status now. This job's own attempt is already in the sum.
+		const [usage] = await db.select({ attempts: sql<number>`coalesce(sum(${agentJobs.attempts}), 0)` }).from(agentJobs).where(and(eq(agentJobs.mailboxId, job.mailboxId), gte(agentJobs.createdAt, since)));
+		if (Number(usage?.attempts ?? 0) - 1 >= settings.dailyLimit) return void await skip("Daily draft limit reached", true);
 		const [already] = await db.select({ draftId: agentDraftMetadata.draftId }).from(agentDraftMetadata).where(eq(agentDraftMetadata.sourceMessageId, source.id)).limit(1);
 		if (already) {
 			await db.update(agentJobs).set({ status: "completed", draftId: already.draftId, leaseUntil: null }).where(eq(agentJobs.id, jobId));
 			return;
 		}
 		const [newer] = source.threadId ? await db.select({ id: messages.id }).from(messages).where(and(eq(messages.mailboxId, job.mailboxId), eq(messages.threadId, source.threadId), gt(messages.createdAt, source.createdAt), or(eq(messages.direction, "inbound"), and(eq(messages.direction, "outbound"), eq(messages.status, "sent"))))).orderBy(desc(messages.createdAt)).limit(1) : [];
-		if (newer) return void await skip("A newer message or sent reply superseded this draft");
+		if (newer) return void await skip("A newer message or sent reply superseded this draft", true);
 		const selection = await getAgentModel(env, settings.modelId);
 		if (!selection) throw new Error("AI provider is not configured");
 		const contextRows = source.threadId ? await db.select().from(messages).where(and(eq(messages.mailboxId, job.mailboxId), eq(messages.threadId, source.threadId), notInArray(messages.status, ["spam", "trash", "draft"]), draftsVisibleTo(reviewer.id))).orderBy(desc(messages.createdAt)).limit(20) : [source];
