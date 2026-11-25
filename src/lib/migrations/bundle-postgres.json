@@ -553,6 +553,13 @@
         "CREATE TABLE \"contact_details\" (\n\t\"contact_id\" text PRIMARY KEY NOT NULL,\n\t\"details\" text DEFAULT '{}' NOT NULL,\n\t\"updated_at\" bigint NOT NULL\n);",
         "ALTER TABLE \"contact_details\" ADD CONSTRAINT \"contact_details_contact_id_contacts_id_fk\" FOREIGN KEY (\"contact_id\") REFERENCES \"public\".\"contacts\"(\"id\") ON DELETE cascade ON UPDATE no action;"
       ]
+    },
+    {
+      "name": "0027_template_privacy.sql",
+      "statements": [
+        "UPDATE \"messages\" SET \"private_draft\" = true WHERE \"status\" = 'template';",
+        "UPDATE \"jmap_change_floor\" SET \"seq\" = GREATEST(seq, COALESCE((SELECT max(seq) FROM jmap_changes), 0)) WHERE \"id\" = 1;"
+      ]
     }
   ]
 }

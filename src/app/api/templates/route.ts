@@ -49,6 +49,8 @@ export async function POST(request: Request) {
 		textBody: text || null,
 		htmlBody: html || null,
 		status: "template",
+		// A template is its author's alone, also in a shared mailbox (the same flag that keeps unsent drafts private).
+		privateDraft: true,
 		read: true,
 	});
 	return NextResponse.json({ template: { id, subject: title, htmlBody: html || null, textBody: text || null } }, { status: 201 });

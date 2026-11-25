@@ -232,6 +232,8 @@ function fillMissingBackupTables(document: DatabaseBackupDocument): void {
 	// inbox that no outbound job ever sent.
 	const submitted = new Set((document.tables.outbound_jobs ?? []).map((job) => job.message_id));
 	for (const row of document.tables.messages ?? []) {
+		// Composer templates are always private; backups from before that was enforced carry 0 on them.
+		if (row.status === "template") row.private_draft = 1;
 		if (row.private_draft !== undefined) continue;
 		row.private_draft = row.status === "draft" || (row.direction === "outbound" && ["trash", "received", "archived"].includes(String(row.status)) && !submitted.has(row.id)) ? 1 : 0;
 	}

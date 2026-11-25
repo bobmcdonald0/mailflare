@@ -130,6 +130,22 @@ test("a backup from before private_draft restores drafts as private, derived lik
 	assert.deepEqual(flags, { draft: 1, moved: 1, "sent-trashed": 0, sent: 0, inbound: 0 });
 });
 
+test("a backup taken before templates were private restores them private", async () => {
+	const source = database();
+	addUser(source);
+	source.exec(`
+		INSERT INTO domains (id, user_id, hostname, zone_id, status, created_at) VALUES ('d1', 'u1', 'example.test', 'z', 'active', 1);
+		INSERT INTO mailboxes (id, user_id, domain_id, local_part, type, created_at) VALUES ('mb1', 'u1', 'd1', 'team', 'shared', 1);
+		INSERT INTO messages (id, user_id, mailbox_id, direction, from_addr, to_addr, status, private_draft, created_at) VALUES
+			('tpl', 'u1', 'mb1', 'outbound', 'team@example.test', '', 'template', 0, 1),
+			('sent', 'u1', 'mb1', 'outbound', 'team@example.test', 'x@example.net', 'sent', 0, 2);`);
+	const backup = await exportDatabaseRecords(d1(source));
+	const target = database();
+	await restoreDatabaseRecords(d1(target), backup.buffer.slice(backup.byteOffset, backup.byteOffset + backup.byteLength));
+	const flags = Object.fromEntries(target.prepare("SELECT id, private_draft AS p FROM messages").all().map((row) => [row.id, row.p]));
+	assert.deepEqual(flags, { tpl: 1, sent: 0 });
+});
+
 test("a restore clears the DAV change log and sync state so clients resync from a new epoch", async () => {
 	const sqlite = database();
 	addUser(sqlite);

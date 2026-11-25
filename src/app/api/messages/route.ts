@@ -83,10 +83,8 @@ export async function GET(request: Request) {
 	if (status) {
 		conditions.push(eq(messages.status, status));
 	}
-	// Composer templates are stored as messages but never listed.
-	if (status !== "template") {
-		conditions.push(ne(messages.status, "template"));
-	}
+	// Composer templates are stored as messages but never listed; /api/templates serves their author.
+	conditions.push(ne(messages.status, "template"));
 	if (status === "received" && !folderId) {
 		conditions.push(isNull(messages.folderId));
 		conditions.push(or(isNull(messages.snoozedUntil), lte(messages.snoozedUntil, new Date()))!);
