@@ -212,7 +212,7 @@ export function InboxRules() {
                 size="sm"
                 disabled={remove.isPending}
                 onClick={() => remove.mutate(rule.id)}
-                className="relative z-10 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100"
+                className="relative z-10 opacity-0 max-md:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100"
                 aria-label={t("rules.delete")}
               >
                 <Trash2 className="h-4 w-4" />

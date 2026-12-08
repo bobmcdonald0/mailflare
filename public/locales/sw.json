@@ -2993,5 +2993,13 @@
 	"domains.forceRemoveConfirm": "{reason}\n\nBado unataka kuondoa {host} kwa nguvu? Mailflare itajaribu kuondoa rekodi zake za DNS za _mta-sts na _smtp._tls, kisha itafuta kikoa, visanduku vyake vyote vya barua na jumbe zake zote, hata kama kuondoa rekodi kutashindwa. Seva za barua zinaweza kuendelea kutumia sera ya MTA-STS iliyohifadhiwa kwa muda. Baadaye utapata orodha ya rekodi za DNS za kuondoa mwenyewe.\n\nAndika {host} ili kuthibitisha.",
 	"domains.forceRemoved": "{host} imeondolewa",
 	"domains.forceRemovedRecords": "Ondoa rekodi hizi za DNS mwenyewe:",
-	"domains.forceRemovedCache": "Seva za barua zinaweza kuendelea kutumia sera ya zamani ya MTA-STS hadi {date}."
+	"domains.forceRemovedCache": "Seva za barua zinaweza kuendelea kutumia sera ya zamani ya MTA-STS hadi {date}.",
+	"list.loadFailed": "Could not load messages.",
+	"list.retry": "Retry",
+	"notFound.title": "Page not found",
+	"notFound.body": "This page does not exist or has moved.",
+	"notFound.backToInbox": "Back to inbox",
+	"error.pageTitle": "Something went wrong",
+	"error.pageBody": "An unexpected error stopped this page from loading.",
+	"error.tryAgain": "Try again"
 }

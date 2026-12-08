@@ -3014,5 +3014,13 @@
 	"domains.forceRemoveConfirm": "{reason}\n\n¿Eliminar {host} a la fuerza de todos modos? Mailflare intentará quitar sus registros DNS _mta-sts y _smtp._tls y después borrará el dominio, todos sus buzones y todos sus mensajes, aunque eso falle. Los servidores de correo pueden seguir aplicando durante un tiempo la política MTA-STS en caché. Después recibirás los registros DNS que debes quitar a mano.\n\nEscribe {host} para confirmar.",
 	"domains.forceRemoved": "{host} eliminado",
 	"domains.forceRemovedRecords": "Quita estos registros DNS por tu cuenta:",
-	"domains.forceRemovedCache": "Los servidores de correo pueden seguir aplicando la antigua política MTA-STS hasta el {date}."
+	"domains.forceRemovedCache": "Los servidores de correo pueden seguir aplicando la antigua política MTA-STS hasta el {date}.",
+	"list.loadFailed": "Could not load messages.",
+	"list.retry": "Retry",
+	"notFound.title": "Page not found",
+	"notFound.body": "This page does not exist or has moved.",
+	"notFound.backToInbox": "Back to inbox",
+	"error.pageTitle": "Something went wrong",
+	"error.pageBody": "An unexpected error stopped this page from loading.",
+	"error.tryAgain": "Try again"
 }

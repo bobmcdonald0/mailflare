@@ -161,7 +161,7 @@ export function AdminUpdateCard() {
 									id="update-channel"
 									value={status.channel ?? "release"}
 									onChange={(event) => handleSettings({ channel: event.target.value as "release" | "commit" })}
-									className="cursor-pointer appearance-none bg-transparent p-0 pr-5 text-right text-sm text-neutral-700 focus:outline-none"
+									className="cursor-pointer appearance-none bg-transparent p-0 pr-5 text-right text-base md:text-sm text-neutral-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-sm"
 								>
 									<option value="release">{t("update.channelRelease")}</option>
 									<option value="commit">{t("update.channelCommit")}</option>

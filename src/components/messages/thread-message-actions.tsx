@@ -163,7 +163,7 @@ export function ThreadMessageActions({
 						type="button"
 						variant="ghost"
 						size="sm"
-						className={cn("h-8 w-8 px-0", detailsOpen && "bg-neutral-100 text-neutral-900")}
+						className={cn("h-8 w-8 px-0 max-md:h-11 max-md:w-11", detailsOpen && "bg-neutral-100 text-neutral-900")}
 						aria-label={t("message.details")}
 						aria-expanded={detailsOpen}
 						onClick={onToggleDetails}
@@ -178,7 +178,7 @@ export function ThreadMessageActions({
 						type="button"
 						variant="ghost"
 						size="sm"
-						className="h-8 gap-1 px-2 text-xs text-neutral-600"
+						className="h-8 gap-1 px-2 text-xs text-neutral-600 max-md:h-11 max-md:min-w-11"
 						aria-label={t("note.count", { count: noteCount })}
 						onClick={() => notes.setOpen(true)}
 					>
@@ -192,7 +192,7 @@ export function ThreadMessageActions({
 					type="button"
 					variant="ghost"
 					size="sm"
-					className="h-8 w-8 px-0"
+					className="h-8 w-8 px-0 max-md:h-11 max-md:w-11"
 					aria-label={starred ? t("message.removeStar") : t("message.star")}
 					aria-pressed={starred}
 					disabled={pending}
@@ -208,7 +208,7 @@ export function ThreadMessageActions({
 							type="button"
 							variant="ghost"
 							size="sm"
-							className="h-8 w-8 px-0"
+							className="h-8 w-8 px-0 max-md:h-11 max-md:w-11"
 							aria-label={t("message.reply")}
 							disabled={pending}
 							onClick={() => void onReply("reply")}
@@ -223,7 +223,7 @@ export function ThreadMessageActions({
 								type="button"
 								variant="ghost"
 								size="sm"
-								className="h-8 w-8 px-0"
+								className="h-8 w-8 px-0 max-md:h-11 max-md:w-11"
 								aria-label={t("common.moreActions")}
 								disabled={pending}
 							>

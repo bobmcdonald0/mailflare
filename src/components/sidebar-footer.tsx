@@ -24,7 +24,7 @@ export function SidebarFooter() {
             <Keyboard className="w-3.5 h-3.5 text-neutral-400" />
             {t("navigation.shortcuts")}
           </span>
-          <kbd className="px-1.5 py-0.5 font-mono text-[10px] bg-white border border-neutral-200 rounded text-neutral-500 shadow-2xs">
+          <kbd className="px-1.5 py-0.5 font-mono text-xs bg-white border border-neutral-200 rounded text-neutral-500 shadow-2xs">
             ?
           </kbd>
         </button>
@@ -38,7 +38,7 @@ export function SidebarFooter() {
 export function PoweredBy({ className = "px-1" }: { className?: string }) {
 	const { t } = useLanguage();
 	return (
-      <p className={`${className} text-[11px] text-neutral-500`}>
+      <p className={`${className} text-xs text-neutral-500`}>
         {t("navigation.poweredBy")}{" "}
         <a
           href={`https://mailflare.co/?ref=${typeof window !== "undefined" ? location.hostname : ""}&v=${packageJson.version}`}

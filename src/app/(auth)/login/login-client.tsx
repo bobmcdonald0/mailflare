@@ -205,7 +205,7 @@ export function LoginClient({ adding = false }: { adding?: boolean }) {
                 {t("passkey.usePasskey")}
               </Button>
               {hasCodeMethods && (
-                <p className="text-center text-xs uppercase tracking-wide text-neutral-400">{t("passkey.orCode")}</p>
+                <p className="text-center text-xs uppercase tracking-wide text-neutral-600">{t("passkey.orCode")}</p>
               )}
             </div>
           )}
@@ -313,7 +313,7 @@ export function LoginClient({ adding = false }: { adding?: boolean }) {
         >
           {loading ? t("auth.signingIn") : t("auth.signIn")}
         </Button>
-        <p className="text-center text-xs uppercase tracking-wide text-neutral-400">{t("passkey.or")}</p>
+        <p className="text-center text-xs uppercase tracking-wide text-neutral-600">{t("passkey.or")}</p>
         <Button
           type="button"
           variant="outline"

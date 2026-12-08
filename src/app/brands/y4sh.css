@@ -1,0 +1,275 @@
+/* Brand "Deep Field" (y4sh): navy glass over a cobalt field, ice-blue accent.
+   Applies only under html[data-brand="y4sh"] (src/lib/brand.ts); nothing here touches the default
+   (Lilly) look. Text on glass is asserted AA over every --field stop in tests/brand-layer.test.mjs. */
+
+/* ── Tokens, light ─────────────────────────────────────────────────────────── */
+html[data-brand="y4sh"] {
+	--background: #f2f5fb;
+	--foreground: #0a1430;
+	--card: #ffffff;
+	--muted: #e7edf8;
+	--border: #d3dbea;
+	--primary: #1a3fa0;
+	--primary-foreground: #ffffff;
+	--text-muted: #46526f;
+	--btn-primary: #355ec2;
+	--btn-primary-hover: #2b4fa8;
+	--selected: #e2ebff;
+	--link: #1a3fa0;
+	--ring: #1a3fa0;
+
+	/* Blue-black neutrals instead of grey; cobalt scale instead of Gmail blue. */
+	--color-neutral-50: #f3f6fc;
+	--color-neutral-100: #e9eef8;
+	--color-neutral-200: #d3dbea;
+	--color-neutral-300: #b3bed4;
+	--color-neutral-400: #515e7b;
+	--color-neutral-500: #46526f;
+	--color-neutral-600: #3a455f;
+	--color-neutral-700: #2a3550;
+	--color-neutral-800: #182243;
+	--color-neutral-900: #0a1430;
+	--color-neutral-950: #060d20;
+	--color-gray-50: #f3f6fc;
+	--color-gray-100: #e9eef8;
+	--color-gray-200: #d3dbea;
+	--color-gray-300: #b3bed4;
+	--color-gray-400: #515e7b;
+	--color-blue-50: #eaf0ff;
+	--color-blue-100: #dbe6ff;
+	--color-blue-200: #bfd1ff;
+	--color-blue-300: #9dbdff;
+	--color-blue-400: #6f93ec;
+	--color-blue-500: #4a72d6;
+	--color-blue-600: #355ec2;
+	--color-blue-700: #1a3fa0;
+	--color-blue-800: #143181;
+	--color-blue-900: #0f2351;
+	--color-blue-950: #0a1738;
+
+	/* Glass: scrim colour, alpha, blur, hairline and specular edge. */
+	--glass-tint: #f7f9fd;
+	--glass-alpha: 0.6;
+	--glass-bg: color-mix(in srgb, var(--glass-tint) calc(var(--glass-alpha) * 100%), transparent);
+	--glass-border: rgb(255 255 255 / 0.85);
+	--glass-highlight: rgb(255 255 255 / 0.95);
+	--glass-edge-shade: rgb(15 35 90 / 0.07);
+	--glass-shadow: 0 12px 36px -14px rgb(15 35 90 / 0.3);
+	--glass-sheen: linear-gradient(135deg, rgb(255 255 255 / 0.5) 0%, rgb(255 255 255 / 0) 42%);
+	--glass-blur: 28px;
+	--glass-saturate: 185%;
+	--scrim: rgb(10 20 48 / 0.34);
+	--radius-panel: 24px;
+	--radius-control: 14px;
+	--field:
+		radial-gradient(45vw 55vh at 6% 20%, #8fb2ff 0%, transparent 72%),
+		radial-gradient(55vw 55vh at 92% 14%, #86adff 0%, transparent 70%),
+		radial-gradient(70vw 60vh at 40% 112%, #a9c4ff 0%, transparent 70%);
+
+	/* Motion tokens (consumed by src/app/motion.css when data-motion="rich"). */
+	--ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+	--ease-in: cubic-bezier(0.4, 0, 1, 1);
+	--ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+	/* Spring-like curves: overshoot just past the target, then settle. */
+	--spring-soft: linear(0, 0.19 4%, 0.64 12%, 0.92 20%, 1.04 28%, 1.05 34%, 1.02 46%, 1 60%, 1);
+	--spring-snappy: linear(0, 0.4 5%, 0.96 14%, 1.08 22%, 1.03 34%, 0.995 50%, 1);
+	--dur-instant: 90ms;
+	--dur-fast: 150ms;
+	--dur-base: 240ms;
+	--dur-slow: 360ms;
+	--dur-sheet: 420ms;
+}
+
+html[data-brand="y4sh"].dark {
+	--background: #060b18;
+	--foreground: #e4ebfa;
+	--card: #0d1528;
+	--muted: #121d36;
+	--border: #1f2c4a;
+	--primary: #8fb8ff;
+	--primary-foreground: #06122b;
+	--text-muted: #aebad4;
+	--selected: #16295a;
+	--link: #9dbdff;
+	--ring: #8fb8ff;
+	--color-white: #0d1528;
+	--color-black: #000;
+	--color-neutral-50: #121d36;
+	--color-neutral-100: #16233f;
+	--color-neutral-200: #1f2c4a;
+	--color-neutral-300: #3a4a70;
+	--color-neutral-400: #aebad4;
+	--color-neutral-500: #bac5dc;
+	--color-neutral-600: #c6d0e4;
+	--color-neutral-700: #d3dbee;
+	--color-neutral-800: #e4ebfa;
+	--color-neutral-900: #eef3fd;
+	--color-neutral-950: #ffffff;
+	--color-gray-50: #121d36;
+	--color-gray-100: #16233f;
+	--color-gray-200: #1f2c4a;
+	--color-gray-300: #3a4a70;
+	--color-gray-400: #aebad4;
+	--color-blue-50: #0f1c3d;
+	--color-blue-100: #16295a;
+	--color-blue-200: #1d3573;
+	--color-blue-300: #264488;
+	--color-blue-400: #2f52a8;
+	--color-blue-500: #5b86e0;
+	--color-blue-600: #8fb8ff;
+	--color-blue-700: #9dbdff;
+	--color-blue-800: #bcd3ff;
+	--color-blue-900: #d6e4ff;
+	--color-blue-950: #eaf1ff;
+
+	--glass-tint: #0d1528;
+	--glass-alpha: 0.58;
+	--glass-border: rgb(160 190 255 / 0.2);
+	--glass-highlight: rgb(190 215 255 / 0.3);
+	--glass-edge-shade: rgb(0 0 0 / 0.4);
+	--glass-shadow: 0 14px 40px -14px rgb(0 0 0 / 0.7);
+	--glass-sheen: linear-gradient(135deg, rgb(160 195 255 / 0.12) 0%, rgb(160 195 255 / 0) 42%);
+	--scrim: rgb(2 6 18 / 0.55);
+	--field:
+		radial-gradient(45vw 55vh at 6% 20%, #264488 0%, transparent 72%),
+		radial-gradient(55vw 55vh at 92% 14%, #355ec2 0%, transparent 70%),
+		radial-gradient(70vw 60vh at 40% 112%, #193479 0%, transparent 70%);
+}
+
+/* ── Page field ─────────────────────────────────────────────────────────────── */
+html[data-brand="y4sh"] body {
+	background-color: var(--background);
+	background-image: var(--field);
+	background-attachment: fixed;
+}
+html[data-brand="y4sh"] .bg-\[\#f6f8fc\],
+html[data-brand="y4sh"] .bg-\[\#f7f9fc\] { background-color: transparent; }
+html[data-brand="y4sh"] .bg-\[\#f2f6fc\],
+html[data-brand="y4sh"] .bg-\[\#f1f4fa\],
+html[data-brand="y4sh"] .bg-\[\#f0f3f9\],
+html[data-brand="y4sh"] .bg-\[\#f0f4f8\],
+html[data-brand="y4sh"] .hover\:bg-\[\#f2f6fc\]:hover { background-color: var(--muted); }
+html[data-brand="y4sh"] .bg-\[\#eef3fb\],
+html[data-brand="y4sh"] .bg-\[\#eaf1fb\],
+html[data-brand="y4sh"] .bg-\[\#e6ecf6\],
+html[data-brand="y4sh"] .hover\:bg-\[\#e6ecf6\]:hover { background-color: var(--selected); }
+
+/* Shell wrappers painted with a Lilly page tint show the field instead (must follow the hex rules above). */
+html[data-brand="y4sh"] .brand-shell { background-color: transparent; }
+/* The packaged icon is a full-bleed square; round it where it is shown as a small logo. */
+html[data-brand="y4sh"] img[src$="/icon-96.png"] { border-radius: 22%; }
+
+/* Primary buttons: token-driven in both themes (Lilly pins literal oklch values in .dark). */
+html[data-brand="y4sh"] .bg-blue-600,
+html[data-brand="y4sh"].dark .bg-blue-600 { background-color: var(--btn-primary); }
+html[data-brand="y4sh"] .bg-blue-700,
+html[data-brand="y4sh"] .hover\:bg-blue-700:hover,
+html[data-brand="y4sh"].dark .bg-blue-700,
+html[data-brand="y4sh"].dark .hover\:bg-blue-700:hover { background-color: var(--btn-primary-hover); }
+html[data-brand="y4sh"] .email-body a { color: var(--link); }
+html[data-brand="y4sh"] .email-body blockquote { border-left-color: var(--border); }
+
+/* ── Glass ─────────────────────────────────────────────────────────────────── */
+html[data-brand="y4sh"] .glass,
+html[data-brand="y4sh"] .glass-pill {
+	background-color: var(--glass-bg);
+	background-image: var(--glass-sheen);
+	-webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+	backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+	border: 1px solid var(--glass-border);
+	box-shadow: inset 0 1px 0 var(--glass-highlight), inset 0 -1px 0 var(--glass-edge-shade), var(--glass-shadow);
+}
+/* Phone-only glass (bottom sheets that are plain inline panels from md up). */
+@media (max-width: 767px) {
+	html[data-brand="y4sh"] .glass-mobile {
+		background-color: var(--glass-bg);
+		background-image: var(--glass-sheen);
+		-webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+		backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+		border: 1px solid var(--glass-border);
+		box-shadow: inset 0 1px 0 var(--glass-highlight), var(--glass-shadow);
+	}
+}
+/* Sheets and popups (compose, bottom sheets): large radius on the free edge. */
+/* Compose floats over mail content: a denser scrim (alpha .86) so the email behind stays unreadable and the text AA. */
+html[data-brand="y4sh"] .glass-sheet { --glass-alpha: 0.86; border-radius: var(--radius-panel) var(--radius-panel) 0 0; }
+html[data-brand="y4sh"] .glass-sheet.rounded-lg { border-radius: var(--radius-panel); }
+@media (max-width: 767px) { html[data-brand="y4sh"] .glass-sheet { border-radius: var(--radius-panel) var(--radius-panel) 0 0 !important; } }
+/* Compose: header is glass-light chrome (no dark chip); the editor body stays solid for caret contrast. */
+html[data-brand="y4sh"] .brand-compose-head,
+html[data-brand="y4sh"].dark .brand-compose-head.bg-neutral-800 { background-color: transparent; color: var(--foreground); box-shadow: inset 0 -1px 0 var(--border); }
+html[data-brand="y4sh"] .brand-compose-head * { color: inherit; }
+html[data-brand="y4sh"] .brand-solid { background-color: var(--card); }
+/* Primary call to action (Compose): solid brand blue with a specular top edge. */
+html[data-brand="y4sh"] .brand-cta,
+html[data-brand="y4sh"] .brand-cta:hover {
+	background-color: var(--btn-primary);
+	color: #fff;
+	border-radius: var(--radius-control);
+	font-weight: 600;
+	box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), 0 8px 20px -8px color-mix(in srgb, var(--btn-primary) 70%, transparent);
+}
+html[data-brand="y4sh"] .brand-cta:hover { background-color: var(--btn-primary-hover); }
+html[data-brand="y4sh"] .brand-cta svg { color: inherit; }
+/* Floating phone controls (section-nav trigger): glass pill, text follows the theme. */
+html[data-brand="y4sh"] .glass-pill { color: var(--foreground); }
+/* List header: the one glass strip over scrolling content. The header overlaps the top of the list
+   scroller (negative margin, matching padding), so rows slide under the blur. Only this strip and the
+   top bar blur on the list screen; the rows themselves stay solid. */
+html[data-brand="y4sh"] .brand-list-header { position: relative; z-index: 10; margin-bottom: -3.5rem; }
+html[data-brand="y4sh"] .brand-list-scroll { padding-top: 3.5rem; scroll-padding-top: 3.5rem; }
+html[data-brand="y4sh"] .brand-list-error { order: -1; }
+/* Panels: rounded, floating on the field. */
+html[data-brand="y4sh"] .glass-panel { border-radius: var(--radius-panel); }
+/* Flat strips (list header, compose header) sit inside a solid panel: edge line only, no float. */
+html[data-brand="y4sh"] .glass-strip {
+	border-width: 0 0 1px;
+	border-radius: 0;
+	box-shadow: inset 0 -1px 0 var(--border);
+}
+/* Desktop sidebar: floats with a gap on the field. */
+@media (min-width: 768px) {
+	html[data-brand="y4sh"] .brand-sidebar { margin: 8px 0 8px 8px; height: calc(100% - 16px); border-radius: var(--radius-panel); overflow: hidden; }
+	html[data-brand="y4sh"] .brand-header { margin: 8px 8px 0 8px; height: 3.25rem; border-radius: var(--radius-panel); }
+	html[data-brand="y4sh"] .brand-main { margin: 8px 8px 8px 8px; border-radius: var(--radius-panel) !important; border: 1px solid var(--glass-border); }
+}
+/* Phone drawer: rounded on the free edge. */
+@media (max-width: 767px) {
+	html[data-brand="y4sh"] .brand-sidebar { border-radius: 0 var(--radius-panel) var(--radius-panel) 0; }
+	html[data-brand="y4sh"] .brand-header { border-radius: 0 0 var(--radius-panel) var(--radius-panel); border-top-width: 0; }
+}
+/* A closed drawer or any inert panel keeps no backdrop layer (iOS compositing budget). */
+html[data-brand="y4sh"] .glass[inert],
+html[data-brand="y4sh"] .glass-mobile[inert],
+html[data-brand="y4sh"] .glass-pill[inert],
+html[data-brand="y4sh"] .glass[aria-hidden="true"] { -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* Never glass over mail content, and never glass on glass. */
+html[data-brand="y4sh"] .glass .glass { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* Tinted scrim behind modals and drawers; one blurred layer (the dialog), none on the scrim. */
+html[data-brand="y4sh"] .brand-scrim {
+	background-color: var(--scrim);
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
+}
+
+/* Solid fallbacks. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+	html[data-brand="y4sh"] .glass { background-color: var(--card); background-image: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+	html[data-brand="y4sh"] .glass, html[data-brand="y4sh"] .glass-mobile, html[data-brand="y4sh"] .glass-pill { background-color: var(--card); background-image: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+	html[data-brand="y4sh"] body { background-image: none; }
+}
+@media (prefers-contrast: more) {
+	html[data-brand="y4sh"] .glass, html[data-brand="y4sh"] .glass-mobile, html[data-brand="y4sh"] .glass-pill { background-color: var(--card); background-image: none; border-color: var(--border); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+/* Reduced motion: stop the heavy live blur too, so low-power users get cheap surfaces. */
+@media (prefers-reduced-motion: reduce) {
+	html[data-brand="y4sh"] .glass, html[data-brand="y4sh"] .glass-mobile, html[data-brand="y4sh"] .glass-pill { background-color: var(--card); background-image: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+/* Optional manual switch: html[data-surface="solid"]. */
+html[data-brand="y4sh"][data-surface="solid"] .glass, html[data-brand="y4sh"][data-surface="solid"] .glass-mobile, html[data-brand="y4sh"][data-surface="solid"] .glass-pill { background-color: var(--card); background-image: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* Focus ring, brand-tinted. */
+html[data-brand="y4sh"] :focus-visible { outline-color: var(--ring); }

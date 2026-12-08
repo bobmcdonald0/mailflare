@@ -25,7 +25,7 @@ export function Badge({
 }: React.HTMLAttributes<HTMLDivElement> & VariantProps<typeof badgeVariants>) {
   return (
     <div
-      className={cn(badgeVariants({ variant }), "text-[9px] uppercase", className)}
+      className={cn(badgeVariants({ variant }), "text-xs uppercase", className)}
       {...props}
     />
   );

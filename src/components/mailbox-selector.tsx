@@ -133,7 +133,7 @@ function MailboxAccountRow({ mailbox, unread, avatarUrl, onSelect }: MailboxAcco
 				<p className="truncate text-xs text-neutral-500">{getMailboxAddress(mailbox)}</p>
 			</div>
 			{unread > 0 && (
-				<span className="rounded-full bg-blue-100 px-2 py-0.5 text-[11px] font-semibold text-blue-700">
+				<span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-semibold text-blue-700">
 					{unread > 99 ? "99+" : unread}
 				</span>
 			)}
@@ -416,7 +416,7 @@ export function MailboxSelector({ initialUser }: MailboxSelectorProps = {}) {
 										<button
 											type="button"
 											onClick={() => void signOutAccount(account)}
-											className="mr-3 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-neutral-500 opacity-0 transition-opacity hover:bg-white hover:text-neutral-900 focus-visible:opacity-100 group-hover:opacity-100"
+											className="mr-3 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-neutral-500 opacity-0 max-md:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity hover:bg-white hover:text-neutral-900 focus-visible:opacity-100 group-hover:opacity-100"
 											aria-label={t("account.signOut")}
 										>
 											<LogOut size={16} />

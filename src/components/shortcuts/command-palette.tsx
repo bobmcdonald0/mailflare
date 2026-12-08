@@ -74,14 +74,14 @@ function CommandPaletteDialog({
   }, [activeIndex, listboxId]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-24 px-4 bg-black/40 dark:bg-black/55 backdrop-blur-xs animate-in fade-in duration-100">
+    <div className="fixed inset-0 z-50 flex items-start justify-center pt-24 px-4 brand-scrim bg-black/40 dark:bg-black/55 backdrop-blur-xs animate-in fade-in duration-100">
       <div className="fixed inset-0" onClick={onClose} aria-hidden="true" />
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label={t("palette.placeholder")}
-        className="relative w-full max-w-xl bg-white border border-neutral-200 rounded-2xl shadow-2xl overflow-hidden flex flex-col z-10"
+        className="relative w-full max-w-xl bg-white glass glass-panel border border-neutral-200 rounded-2xl shadow-2xl overflow-hidden flex flex-col z-10"
         onKeyDown={handleKeyDown}
       >
         {/* Search header */}
@@ -102,7 +102,7 @@ function CommandPaletteDialog({
             aria-autocomplete="list"
             aria-activedescendant={filteredCommands.length ? optionId(activeIndex) : undefined}
             aria-label={t("palette.placeholder")}
-            className="w-full bg-transparent text-neutral-900 placeholder-neutral-400 text-[15px] focus:outline-none"
+            className="w-full bg-transparent text-neutral-900 placeholder-neutral-400 text-base md:text-[15px] focus:outline-none"
           />
           <kbd className="px-2 py-0.5 text-xs font-semibold text-neutral-500 bg-neutral-100 border border-neutral-200 rounded-md shadow-2xs">
             ESC
@@ -118,7 +118,7 @@ function CommandPaletteDialog({
           ) : (
             Object.entries(grouped).map(([category, items]) => (
               <div key={category} role="group" aria-label={t(`shortcut.category.${category}` as TranslationKey)} className="mb-2 last:mb-0">
-                <div aria-hidden="true" className="px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
+                <div aria-hidden="true" className="px-3 py-1 text-xs font-semibold uppercase tracking-wider text-neutral-500">
                   {t(`shortcut.category.${category}` as TranslationKey)}
                 </div>
                 {items.map((item) => {
@@ -149,7 +149,7 @@ function CommandPaletteDialog({
         <div className="px-4 py-2.5 bg-neutral-50 border-t border-neutral-100 flex items-center justify-between text-xs text-neutral-500">
           <div className="flex items-center gap-3">
             <span>
-              <kbd className="px-1.5 py-0.5 bg-neutral-200 rounded mr-1 text-[10px]">
+              <kbd className="px-1.5 py-0.5 bg-neutral-200 rounded mr-1 text-xs">
                 ↑↓
               </kbd>
               {t("palette.navigate")}
@@ -159,7 +159,7 @@ function CommandPaletteDialog({
               {t("palette.select")}
             </span>
           </div>
-          <span className="text-[11px]">{t("palette.actions")}</span>
+          <span className="text-xs">{t("palette.actions")}</span>
         </div>
       </div>
     </div>

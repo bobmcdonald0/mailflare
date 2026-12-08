@@ -102,7 +102,7 @@ export function ConversationThread({
 								onClick={() => onExpandedAllChange(true)}
 								aria-label={t("thread.expand", { label: collapsedLabel })}
 								title={t("thread.expand", { label: collapsedLabel })}
-								className="inline-flex h-6 w-6 items-center justify-center rounded-full text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900"
+								className="inline-flex h-6 w-6 max-md:h-11 max-md:w-11 items-center justify-center rounded-full text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900"
 							>
 								<ChevronsUpDown className="h-4 w-4" />
 							</button>

@@ -8,6 +8,7 @@ import { ComposeForm } from "@/components/compose/compose-form";
 import { useCompose } from "@/components/compose/compose-context";
 import type { ComposeNotice, ComposeNoticeAction } from "@/components/compose/compose-context";
 import { useSidebar } from "@/components/sidebar-state";
+import { useViewTransition } from "@/hooks/use-view-transition";
 import { useLanguage } from "@/components/language-provider";
 import { authFetch } from "@/lib/auth/client";
 import { cn } from "@/lib/utils";
@@ -126,14 +127,15 @@ export function FloatingComposer({ showButton = false }: { showButton?: boolean 
 	const router = useRouter();
 	const { t } = useLanguage();
 	const { mobileOpen } = useSidebar();
+	const morph = useViewTransition();
 	return (
 		<>
 			{showButton && !open && !mobileOpen && (
 				<button
 					type="button"
-					onClick={() => openComposer()}
+					onClick={() => morph(() => openComposer(), "vt-compose")}
 					aria-label={t("navigation.compose")}
-					className="fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 flex h-12 items-center gap-3 rounded-2xl bg-blue-100 px-5 text-base font-medium text-blue-950 shadow-sm transition-colors hover:bg-blue-200 active:bg-blue-200 md:hidden"
+					className="motion-morph fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 brand-cta flex h-12 items-center gap-3 rounded-2xl bg-blue-100 px-5 text-base font-medium text-blue-950 shadow-sm transition-colors hover:bg-blue-200 active:bg-blue-200 md:hidden"
 				>
 					<MailPlus size={19} />
 					{t("navigation.compose")}

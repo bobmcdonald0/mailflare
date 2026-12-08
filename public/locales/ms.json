@@ -2984,5 +2984,22 @@
 	"domains.forceRemoveConfirm": "{reason}\n\nTetap mahu alih keluar {host} secara paksa? Mailflare akan cuba mengalih keluar rekod DNS _mta-sts dan _smtp._tls, kemudian memadam domain, semua peti mel di dalamnya dan semua mesejnya, walaupun pengalihan rekod gagal. Pelayan mel mungkin terus menggunakan dasar MTA-STS yang disimpan dalam cache untuk seketika. Selepas itu anda akan menerima senarai rekod DNS yang perlu dialih keluar secara manual.\n\nTaip {host} untuk mengesahkan.",
 	"domains.forceRemoved": "{host} telah dialih keluar",
 	"domains.forceRemovedRecords": "Alih keluar sendiri rekod DNS ini:",
-	"domains.forceRemovedCache": "Pelayan mel mungkin terus menggunakan dasar MTA-STS lama sehingga {date}."
+	"domains.forceRemovedCache": "Pelayan mel mungkin terus menggunakan dasar MTA-STS lama sehingga {date}.",
+	"note.count.one": "{count} note",
+	"list.loadFailed": "Could not load messages.",
+	"list.retry": "Retry",
+	"notFound.title": "Page not found",
+	"notFound.body": "This page does not exist or has moved.",
+	"notFound.backToInbox": "Back to inbox",
+	"error.pageTitle": "Something went wrong",
+	"error.pageBody": "An unexpected error stopped this page from loading.",
+	"error.tryAgain": "Try again",
+	"passkey.count.one": "{count} passkey",
+	"twoStep.passkeysAvailable.one": "{count} passkey can confirm a password sign-in.",
+	"twoStep.authenticatorOn.one": "Set up · {count} recovery code left.",
+	"subscriptions.messages.one": "{count} message",
+	"subscriptions.trashConfirm.one": "Move {count} message from this sender to Trash? Only the last 90 days are included, up to 500 messages at a time. Starred and filed messages stay.",
+	"subscriptions.unsubscribeTrashConfirm.one": "Unsubscribe from this sender and move {count} message to Trash? Only the last 90 days are included, up to 500 messages at a time. Starred and filed messages stay.",
+	"subscriptions.leftBehind.one": "{count} other message from this sender will stay where it is.",
+	"subscriptions.trashDone.one": "Moved {count} message to Trash."
 }

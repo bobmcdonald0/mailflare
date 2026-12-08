@@ -78,6 +78,13 @@ export function getMessageQueryParams(
 	const parsedFilters = searchFilters
 		? { ...filters, ...searchFilters, read: filters?.read ?? searchFilters.read }
 		: filters;
+	// A search looks through all mail, not only the open folder. Trash, Spam, Drafts and Scheduled stay their own scope
+	// (their rows open compose or carry scheduled actions, which other mail cannot); the server
+	// leaves both out of an all-mail search so their mail never shows up elsewhere.
+	if ((searchFilters ? searchFilters.query : filters?.query)?.trim() && folder !== "trash" && folder !== "spam" && folder !== "drafts" && folder !== "scheduled") {
+		for (const key of ["direction", "status", "starred", "snoozed", "scheduled", "category", "folderId"]) params.delete(key);
+		params.set("scope", "all");
+	}
 	if (parsedFilters?.query?.trim()) params.set("q", parsedFilters.query.trim());
 	if (parsedFilters?.title?.trim()) params.set("title", parsedFilters.title.trim());
 	if (parsedFilters?.read && parsedFilters.read !== "all") params.set("read", parsedFilters.read);

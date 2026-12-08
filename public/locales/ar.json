@@ -3077,5 +3077,13 @@
 	"domains.forceRemoveConfirm": "{reason}\n\nهل تريد حذف {host} بالقوة رغم ذلك؟ سيحاول Mailflare إزالة سجلَّي DNS ‏_mta-sts و_smtp._tls، ثم يحذف النطاق وجميع صناديق البريد فيه وكل رسائلها، حتى لو فشلت هذه الإزالة. قد تواصل خوادم البريد تطبيق سياسة MTA-STS المخزنة مؤقتًا لبعض الوقت. بعد ذلك ستحصل على سجلات DNS التي عليك إزالتها يدويًا.\n\nاكتب {host} للتأكيد.",
 	"domains.forceRemoved": "تمت إزالة {host}",
 	"domains.forceRemovedRecords": "أزل سجلات DNS هذه بنفسك:",
-	"domains.forceRemovedCache": "قد تواصل خوادم البريد تطبيق سياسة MTA-STS القديمة حتى {date}."
+	"domains.forceRemovedCache": "قد تواصل خوادم البريد تطبيق سياسة MTA-STS القديمة حتى {date}.",
+	"list.loadFailed": "Could not load messages.",
+	"list.retry": "Retry",
+	"notFound.title": "Page not found",
+	"notFound.body": "This page does not exist or has moved.",
+	"notFound.backToInbox": "Back to inbox",
+	"error.pageTitle": "Something went wrong",
+	"error.pageBody": "An unexpected error stopped this page from loading.",
+	"error.tryAgain": "Try again"
 }

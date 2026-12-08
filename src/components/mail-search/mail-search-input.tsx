@@ -38,7 +38,7 @@ export function MailSearchInput({ mobileEnd }: { mobileEnd?: boolean }) {
 						setInput("");
 						setQuery("");
 					}}
-					className="rounded-full p-1 text-neutral-500 hover:bg-blue-100 hover:text-neutral-800"
+					className="rounded-full p-1 max-md:p-3.5 text-neutral-500 hover:bg-blue-100 hover:text-neutral-800"
 					aria-label={t("search.clear")}
 				>
 					<X className="h-4 w-4" />

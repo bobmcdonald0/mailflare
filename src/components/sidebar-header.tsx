@@ -7,6 +7,8 @@ import { useSidebar } from "./sidebar-state";
 import type { SidebarHeaderProps } from "./sidebar-state-types";
 import { Tooltip } from "./ui/tooltip";
 import { useLanguage } from "./language-provider";
+import { BrandWordmark } from "./brand-wordmark";
+import { brand } from "@/lib/brand";
 
 export function SidebarHeader({ href, label }: SidebarHeaderProps) {
 	const { t } = useLanguage();
@@ -18,7 +20,8 @@ export function SidebarHeader({ href, label }: SidebarHeaderProps) {
 	return (
 		<div className={`mb-3 flex h-10 items-center ${minimal ? "" : "gap-2 px-1"}`}>
 			{minimal ? <Tooltip label={t("navigation.expandMenu")} placement="right">{toggleButton}</Tooltip> : toggleButton}
-			{!minimal && <Link href={href} className="flex min-w-0 items-center gap-3"><img src={branding.iconUrl} height={32} width={32} alt="" /><span className="truncate text-lg font-semibold text-neutral-800">{label ?? branding.appName}</span></Link>}
+			{!minimal && brand.wordmark && !label && <Link href={href} aria-label={branding.appName} className="flex min-w-0 items-center pl-1"><BrandWordmark height={26} /></Link>}
+			{!minimal && !(brand.wordmark && !label) && <Link href={href} className="flex min-w-0 items-center gap-3"><img src={branding.iconUrl} height={32} width={32} alt="" /><span className="truncate text-lg font-semibold text-neutral-800">{label ?? branding.appName}</span></Link>}
 		</div>
 	);
 }

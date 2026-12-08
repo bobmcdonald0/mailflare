@@ -29,6 +29,8 @@ import { RouteTitle } from "@/components/route-title";
 import { useAppBadge } from "@/hooks/use-app-badge";
 import { UndoToasts } from "@/components/messages/undo-toasts";
 import { Toaster } from "react-hot-toast";
+import { RouteViewTransition } from "@/components/motion/route-view-transition";
+import { usePressSheen } from "@/hooks/use-press-sheen";
 import { PromotionToast } from "@/components/messages/promotion-toast";
 
 export default function DashboardLayout({
@@ -44,6 +46,7 @@ export default function DashboardLayout({
   const assistantEnabled = useAssistantAvailability();
   const assistantVisible = assistantEnabled === true && assistantOpen;
   useAppBadge();
+  usePressSheen();
 
   useEffect(() => {
     if (assistantEnabled === false && (assistantOpen || assistantFullSize)) {
@@ -60,7 +63,7 @@ export default function DashboardLayout({
             <MailSearchProvider>
               <ShortcutsProvider>
                 <RouteTitle />
-                <div className="safe-area grid h-dvh grid-cols-[minmax(0,1fr)] overflow-hidden bg-[#f6f8fc] transition-[grid-template-columns] md:grid-cols-[var(--sidebar-width)_minmax(0,1fr)]" style={{ transitionDuration: "var(--sidebar-transition-duration)" }}>
+                <div className="safe-area grid h-dvh grid-cols-[minmax(0,1fr)] overflow-hidden bg-[#f6f8fc] brand-shell motion-reduce:transition-none transition-[grid-template-columns] md:grid-cols-[var(--sidebar-width)_minmax(0,1fr)]" style={{ transitionDuration: "var(--sidebar-transition-duration)" }}>
                   <SkipToContent />
                   <SidebarAside>
                     <div className="h-full">
@@ -69,7 +72,7 @@ export default function DashboardLayout({
                     <SidebarResizeBoundary />
                   </SidebarAside>
                   <div className="flex min-h-0 min-w-0 flex-col">
-                    <header className="flex h-16 w-full shrink-0 items-center gap-3 pr-4 text-sm">
+                    <header className="glass brand-header flex h-16 w-full shrink-0 items-center gap-3 pr-4 text-sm">
                       <MobileMenuButton className="ml-2" />
                       <MailSearchInput mobileEnd />
                       {/* <Link
@@ -86,8 +89,8 @@ export default function DashboardLayout({
                     <DnsSkippedBanner />
                     <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
                       <AssistantOpenContext.Provider value={assistantVisible}>
-                        <main id="main-content" tabIndex={-1} className={clsx("focus:outline-none page-flush min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain scrollbar-gutter-stable", listPage ? "rounded-tl-3xl max-md:rounded-t-3xl max-md:bg-white max-md:pb-24" : "rounded-t-3xl bg-white")} aria-hidden={assistantVisible && assistantFullSize} inert={assistantVisible && assistantFullSize}>
-                          {children}
+                        <main id="main-content" tabIndex={-1} className={clsx("brand-main focus:outline-none page-flush min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain scrollbar-gutter-stable", listPage ? "rounded-tl-3xl max-md:rounded-t-3xl max-md:bg-white max-md:pb-24" : "rounded-t-3xl bg-white")} aria-hidden={assistantVisible && assistantFullSize} inert={assistantVisible && assistantFullSize}>
+                          <RouteViewTransition>{children}</RouteViewTransition>
                         </main>
                       </AssistantOpenContext.Provider>
                       <aside className={clsx(assistantFullSize ? "pl-0" : "pl-4", `min-h-0 min-w-0 shrink-0 overflow-hidden transition-[width] duration-300 ease-in-out motion-reduce:transition-none pr-2 pb-2 max-md:p-0`, assistantVisible ? "" : "opacity-0")} style={{ width: assistantVisible ? assistantFullSize ? "100%" : "min(390px, 100%)" : "0px" }} aria-hidden={!assistantVisible} inert={!assistantVisible}>
@@ -97,7 +100,7 @@ export default function DashboardLayout({
                   </div>
                   <FloatingComposer showButton />
                   <UndoToasts />
-                  <Toaster position="bottom-left" containerClassName="text-sm" />
+                  <Toaster position="bottom-left" containerClassName="text-sm" toastOptions={{ className: "motion-toast" }} />
                   <PromotionToast />
                 </div>
               </ShortcutsProvider>

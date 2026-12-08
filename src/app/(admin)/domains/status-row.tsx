@@ -1,19 +1,30 @@
+"use client";
+
 import type { ReactNode } from "react";
+import { useLanguage } from "@/components/language-provider";
 import { AlertTriangle, Check } from "@/components/icons";
 
 export const ROW_GRID = "grid gap-3 rounded-xl px-4 py-3 text-sm sm:grid-cols-[auto_minmax(8rem,14rem)_minmax(0,1fr)_auto] sm:items-start";
 
 export function StatusBadge({ ok, tone = "red" }: { ok: boolean; tone?: "red" | "neutral" }) {
+	const { t } = useLanguage();
+	const label = <span className={`text-xs font-medium ${ok ? "text-green-800" : tone === "red" ? "text-red-800" : "text-neutral-600"}`}>{ok ? t("domains.ok") : t("domains.notSetUp")}</span>;
 	if (ok) {
 		return (
-			<span className="flex h-7 w-7 items-center justify-center rounded-full bg-green-600 text-white">
-				<Check className="h-4 w-4" />
+			<span className="flex items-center gap-1.5">
+				<span className="flex h-7 w-7 items-center justify-center rounded-full bg-green-600 text-white">
+					<Check className="h-4 w-4" />
+				</span>
+				{label}
 			</span>
 		);
 	}
 	return (
-		<span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/70">
-			<AlertTriangle className={`h-4 w-4 ${tone === "red" ? "text-red-600" : "text-neutral-400"}`} />
+		<span className="flex items-center gap-1.5">
+			<span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/70">
+				<AlertTriangle className={`h-4 w-4 ${tone === "red" ? "text-red-600" : "text-neutral-500"}`} />
+			</span>
+			{label}
 		</span>
 	);
 }

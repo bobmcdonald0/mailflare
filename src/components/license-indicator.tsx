@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { useLanguage } from "@/components/language-provider";
 import { Button } from "@/components/ui/button";
 import type { LicenseStatus } from "@/lib/licenses/types";
-import { loadLicenseIndicatorStatus } from "./license-indicator-utils";
+import { loadLicenseIndicatorStatus, shouldShowLicenseIndicator } from "./license-indicator-utils";
 import { LICENSE_STATUS_CHANGED_EVENT } from "@/lib/licenses/constants";
 
 export function LicenseIndicator() {
@@ -29,12 +29,12 @@ export function LicenseIndicator() {
 		};
 	}, []);
 
-	if (!license || license.active) return null;
+	if (!shouldShowLicenseIndicator(license)) return null;
 
 	return (
 		<Link
 				href="/licenses"
-				className="rounded-full bg-blue-100 px-4 py-2 text-[11px] font-semibold uppercase tracking-wide text-blue-900 hover:bg-blue-200"
+				className="rounded-full bg-blue-100 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-blue-900 hover:bg-blue-200"
 			>
 				{t("license.upgrade")}
 			</Link>

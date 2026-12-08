@@ -3,7 +3,8 @@
 import clsx from "clsx";
 import { Menu } from "@/components/icons";
 import Link from "next/link";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { useFocusTrap } from "@/hooks/use-focus-trap";
 import type { ReactNode } from "react";
 import { useSidebar } from "./sidebar-state";
 import { useLanguage } from "./language-provider";
@@ -12,6 +13,8 @@ import { useBranding } from "./branding-provider";
 export function SidebarAside({ children, className }: { children: ReactNode; className?: string }) {
 	const { mobile, mobileOpen, toggle } = useSidebar();
 	const hidden = mobile && !mobileOpen;
+	const asideRef = useRef<HTMLElement>(null);
+	useFocusTrap(asideRef, mobile && mobileOpen);
 
 	useEffect(() => {
 		if (!mobile || !mobileOpen) return;
@@ -29,13 +32,14 @@ export function SidebarAside({ children, className }: { children: ReactNode; cla
 			<div
 				onClick={toggle}
 				aria-hidden="true"
-				className={clsx("fixed inset-0 z-[100] bg-black/40 transition-opacity duration-200 ease-out motion-reduce:transition-none md:hidden", mobileOpen ? "opacity-100" : "pointer-events-none opacity-0")}
+				className={clsx("brand-scrim fixed inset-0 z-[100] bg-black/40 transition-opacity duration-200 ease-out motion-reduce:transition-none md:hidden", mobileOpen ? "opacity-100" : "pointer-events-none opacity-0")}
 			/>
 			<aside
+				ref={asideRef}
 				aria-hidden={hidden}
 				inert={hidden}
 				className={clsx(
-					"fixed inset-y-0 left-0 z-[110] w-[min(85vw,300px)] pb-[env(safe-area-inset-bottom)] md:pb-0 min-h-0 min-w-0 bg-[#f6f8fc] transition-transform duration-200 ease-out motion-reduce:transition-none",
+					"motion-drawer fixed inset-y-0 left-0 z-[110] w-[min(85vw,300px)] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] md:pt-0 md:pb-0 min-h-0 min-w-0 bg-[#f6f8fc] glass brand-sidebar transition-transform duration-200 ease-out motion-reduce:transition-none",
 					"md:relative md:z-30 md:w-[var(--sidebar-width)] md:translate-x-0 md:shadow-none",
 					mobileOpen ? "translate-x-0 shadow-xl" : "-translate-x-full",
 					className,

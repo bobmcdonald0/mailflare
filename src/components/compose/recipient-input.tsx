@@ -189,7 +189,7 @@ export function RecipientInput({
 					aria-controls={`${id}-suggestions`}
 					aria-activedescendant={activeSuggestion ? `${id}-suggestion-${activeIndex}` : undefined}
 					aria-autocomplete="list"
-					className="h-7 min-w-32 flex-1 border-0 bg-transparent p-0 text-sm outline-none placeholder:text-neutral-400 disabled:cursor-not-allowed"
+					className="h-7 min-w-32 flex-1 border-0 bg-transparent p-0 text-base md:text-sm outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-sm placeholder:text-neutral-400 disabled:cursor-not-allowed"
 				/>
 				{mailboxId && visibleSuggestions.length > 0 && (
 					<RecipientSuggestions

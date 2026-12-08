@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@import "./brands/y4sh.css";
+@import "./motion.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -522,4 +524,11 @@ button {
 	padding-right: env(safe-area-inset-right);
 	padding-bottom: env(safe-area-inset-bottom);
 	padding-left: env(safe-area-inset-left);
+}
+
+/* Reduced motion: sheets appear and leave without sliding. */
+@media (prefers-reduced-motion: reduce) {
+	.compose-sheet, .compose-sheet-closing { transition: none !important; animation: none !important; }
+	.slide-sheet[data-state="open"], .slide-sheet[data-state="closed"] { animation: none !important; }
+	.slide-sheet-overlay[data-state="open"] { animation: none !important; }
 }

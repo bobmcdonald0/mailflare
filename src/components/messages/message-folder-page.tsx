@@ -57,6 +57,8 @@ import {
 import clsx from "clsx";
 import { DueFollowUps } from "@/components/follow-ups/due-follow-ups";
 import { getUserTimeZone, zonedDateFields } from "@/lib/time/utils";
+import { useFlipList } from "@/hooks/use-flip-list";
+import { UnreadSwap } from "@/components/motion/unread-swap";
 import { moveMessagesToCategory } from "@/lib/promotions/move-client";
 import { canMoveCategory, moveTargetFor, showsPromotionChip } from "@/lib/promotions/move-utils";
 import { hasActivePromotions, mergeUnreadDeltas, negateUnreadDeltas, unreadDeltas, type UnreadDeltas } from "@/lib/promotions/ui-utils";
@@ -181,7 +183,7 @@ function MessageListRowComponent({
 		void moveMessagesToCategory({ messageIds: getRowMessageIds(message), target: promotionTarget, mailboxId: message.mailboxId, senderAddress: message.senderAddress });
 	}, [message, promotionTarget]);
 	const promotionChip = showsPromotionChip({ folder: config.folder, folderId: config.folderId, mode: promotionMode, category: message.category })
-		? <span className="ms-2 inline-flex shrink-0 items-center rounded-md bg-amber-50 px-1.5 text-[11px] font-medium leading-5 text-amber-800 ring-1 ring-inset ring-amber-200">{t("promotions.chip")}</span>
+		? <span className="ms-2 inline-flex shrink-0 items-center rounded-md bg-amber-50 px-1.5 text-xs font-medium leading-5 text-amber-800 ring-1 ring-inset ring-amber-200">{t("promotions.chip")}</span>
 		: null;
 
 	const swipeable = compact && (config.folder === "inbox" || config.folder === "snoozed") && message.direction === "inbound";
@@ -221,12 +223,14 @@ function MessageListRowComponent({
 					setMessageDragData(event.dataTransfer, { messageIds: dragMessageIds ?? message.threadMessageIds ?? [message.id] });
 				}}
 			>
-				<Checkbox
-					checked={selected}
-					onChange={(event) => onSelectedChange(message.id, event.target.checked)}
-					className="mt-1 h-4 w-4 rounded border-neutral-300"
-					aria-label={t("list.selectFrom", { sender: party })}
-				/>
+				<label className="inline-flex shrink-0 max-md:-m-3.5 max-md:p-3.5">
+					<Checkbox
+						checked={selected}
+						onChange={(event) => onSelectedChange(message.id, event.target.checked)}
+						className="mt-1 h-4 w-4 rounded border-neutral-300"
+						aria-label={t("list.selectFrom", { sender: party })}
+					/>
+				</label>
 				<Link
 					href={href}
 					onClick={config.folder === "drafts" ? undefined : onMessageNavigate}
@@ -241,7 +245,7 @@ function MessageListRowComponent({
 					<span className="flex items-baseline justify-between gap-3">
 						<span className={clsx(unread && "font-semibold",getMessagePartyClassName(rowMessage, config.folder))}>
 							{unread && <span className="sr-only">{t("list.unread")} </span>}
-							{party}
+							<UnreadSwap unread={unread}>{party}</UnreadSwap>
 
 							{(message.threadCount ?? 1) > 1 && (
 								<span className="ml-2 text-xs font-normal text-neutral-500">{message.threadCount}</span>
@@ -249,7 +253,7 @@ function MessageListRowComponent({
 							<NoteBadge count={message.noteCount} className="ml-2" />
 							{promotionChip}
 						</span>
-						<span className={clsx(unread ?"font-medium":"text-neutral-500","shrink-0 text-[11px]")}>
+						<span className={clsx(unread ?"font-medium":"text-neutral-500","shrink-0 text-xs")}>
 							<OpenedIndicator count={message.openCount} />
 							{message.scheduledAt ? formatScheduledSendTime(message.scheduledAt, t) : formatMessageListTimestamp(message.createdAt, todayKey)}
 						</span>
@@ -258,7 +262,7 @@ function MessageListRowComponent({
 						className={`mt-1 block truncate text-sm ${unread ? "font-semibold text-neutral-900" : "text-neutral-700"
 							}`}
 					>
-						{message.subject ?? t("list.noSubject")}
+						<UnreadSwap unread={unread}>{message.subject ?? t("list.noSubject")}</UnreadSwap>
 					</span>
 					<span className="mt-0.5 block truncate text-xs leading-5 text-neutral-500">
 						{preview}
@@ -328,7 +332,7 @@ function MessageListRowComponent({
 			)}
 			<span className={clsx(unread && "font-semibold", getMessagePartyClassName(rowMessage, config.folder))}>
 				{unread && <span className="sr-only">{t("list.unread")} </span>}
-				{party}
+				<UnreadSwap unread={unread}>{party}</UnreadSwap>
 
 				{(message.threadCount ?? 1) > 1 && (
 					<span className="ml-2 text-xs text-neutral-500">{message.threadCount}</span>
@@ -351,7 +355,7 @@ function MessageListRowComponent({
 					className="min-w-0 truncate focus-visible:outline-none after:absolute after:inset-0"
 				>
 					<span className={unread ? "font-semibold text-neutral-900" : ""}>
-						{rowMessage.subject ?? t("list.noSubject")}
+						<UnreadSwap unread={unread}>{rowMessage.subject ?? t("list.noSubject")}</UnreadSwap>
 					</span>
 					<span className="text-neutral-500"> - {getMessagePreview(rowMessage, config.folder, t)}</span>
 				</Link>
@@ -469,13 +473,15 @@ export function MessageFolderPage({
 	const setSelectedMessages = listState?.setSelectedMessages ?? setInternalSelectedMessages;
 	const unreadOnly = listState?.unreadOnly ?? internalUnreadOnly;
 	const setUnreadOnly = listState?.setUnreadOnly ?? setInternalUnreadOnly;
-	const { messages, isLoading, total, limit, updateMessages } = useMessages(config.folder, selectedMailbox?.id, {
+	const { messages, isLoading, loadError, retry: retryLoad, total, limit, updateMessages } = useMessages(config.folder, selectedMailbox?.id, {
 		query,
 		limit: pageSize,
 		offset,
 		read: unreadOnly ? "unread" : "all",
 		group: grouped ? "thread" : undefined,
 	}, !mailboxesLoading, config.folderId);
+	// Archive/delete slide-out, neighbours closing up, new mail dropping in, folder crossfade (rich motion only).
+	const listRef = useFlipList<HTMLDivElement>(useMemo(() => messages.map((message) => message.id), [messages]));
 	const { counts, isLoading: countsLoading } = useMessageCounts(selectedMailbox?.id, !mailboxesLoading);
 	const { mailboxes: accessibleMailboxes } = useSelectedMailbox();
 	const getPromotionMode = useCallback((message: Message): "show" | "separate" | undefined => counts.promotionModes?.[message.mailboxId ?? ""], [counts.promotionModes]);
@@ -710,17 +716,19 @@ export function MessageFolderPage({
 
 	return (
 		<div className="flex h-full min-h-0 flex-col">
-			<div className={`flex h-14 shrink-0 items-center justify-between border-b border-neutral-200 ${compact ? "px-4" : "px-4.5 md:px-6"}`}>
+			<div className={`glass glass-strip brand-list-header flex h-14 shrink-0 items-center justify-between border-b border-neutral-200 ${compact ? "px-4" : "px-4.5 md:px-6"}`}>
 				{selectedMessageId ? <h2 className="sr-only">{title}</h2> : <h1 className="sr-only">{title}</h1>}
 				<div className="flex items-center gap-3 w-full">
 					<Tooltip label={t("list.selectAll")}>
-						<Checkbox
-							checked={allVisibleSelected}
-							disabled={messages.length === 0}
-							onChange={(event) => toggleAllVisible(event.target.checked)}
-							className="h-4 w-4 rounded border-neutral-300"
-							aria-label={t("list.selectAll")}
-						/>
+						<label className="inline-flex shrink-0 max-md:-m-3.5 max-md:p-3.5">
+							<Checkbox
+								checked={allVisibleSelected}
+								disabled={messages.length === 0}
+								onChange={(event) => toggleAllVisible(event.target.checked)}
+								className="h-4 w-4 rounded border-neutral-300"
+								aria-label={t("list.selectAll")}
+							/>
+						</label>
 					</Tooltip>
 					{!compact && refreshButton}
 					{selectedIds.length > 0 && !compact ? (
@@ -805,14 +813,14 @@ export function MessageFolderPage({
 			</div>
 
 			{actionError && (
-				<p role="alert" className="shrink-0 border-b border-red-100 bg-red-50 px-6 py-2 text-sm font-medium text-red-700">
+				<p role="alert" className="brand-list-error shrink-0 border-b border-red-100 bg-red-50 px-6 py-2 text-sm font-medium text-red-700">
 					{actionError}
 				</p>
 			)}
 
-			<div className="min-h-0 flex-1 overflow-y-auto overscroll-contain scrollbar-gutter-stable">
+			<div className="brand-list-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain scrollbar-gutter-stable">
 				{config.folder === "inbox" && !config.folderId && offset === 0 && !mailboxesLoading && <DueFollowUps mailboxId={selectedMailbox?.id} />}
-				<div role="list" aria-label={title} className="divide-y divide-neutral-100">
+				<div ref={listRef} role="list" aria-label={title} className="relative divide-y divide-neutral-100">
 					{messages.map((message) => (
 						<MessageListRow
 							key={message.id}
@@ -835,7 +843,19 @@ export function MessageFolderPage({
 						/>
 					))}
 				</div>
-				{!isLoading && messages.length === 0 && promotionsOff && (
+				{!isLoading && loadError && messages.length === 0 && (
+					<div role="alert" className="flex flex-col items-start gap-3 px-6 py-4">
+						<p className="text-sm text-neutral-700">{t("list.loadFailed")}</p>
+						<button
+							type="button"
+							onClick={retryLoad}
+							className="inline-flex items-center rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium text-neutral-800 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 max-md:min-h-11"
+						>
+							{t("list.retry")}
+						</button>
+					</div>
+				)}
+				{!isLoading && !loadError && messages.length === 0 && promotionsOff && (
 					<p className="px-6 py-4 text-sm text-neutral-500">
 						{t("folder.empty.promotionsOff")}{" "}
 						<Link href="/settings/inbox" className="font-medium text-blue-700 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
@@ -843,7 +863,7 @@ export function MessageFolderPage({
 						</Link>
 					</p>
 				)}
-				{!isLoading && messages.length === 0 && !promotionsOff && (
+				{!isLoading && !loadError && messages.length === 0 && !promotionsOff && (
 					<p className="px-6 py-4 text-sm text-neutral-500">
 						{hasActiveFilters ? t("list.noMatch") : config.emptyTextKey ? t(config.emptyTextKey) : config.emptyText}
 					</p>

@@ -103,7 +103,7 @@ export function ScheduleSendMenu({ disabled, value, onChange, mailboxId, from, o
 						onKeyDown={(event) => event.stopPropagation()}
 						aria-invalid={pastPicked}
 						aria-describedby={pastPicked ? "schedule-past-time" : undefined}
-						className="mx-2 mb-2 h-9 rounded-md border border-neutral-200 px-2 text-sm outline-none focus:border-blue-400"
+						className="mx-2 mb-2 h-9 rounded-md border border-neutral-200 px-2 text-base md:text-sm outline-none focus:border-blue-400"
 					/>
 					{pastPicked && <p id="schedule-past-time" role="alert" className="mx-2 mb-2 text-xs text-red-600">{t("schedule.pastTime")}</p>}
 				</DropdownMenu.Content>

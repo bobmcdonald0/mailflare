@@ -62,6 +62,7 @@ import { useMessageContentScroll } from "./use-message-content-scroll";
 import { useSendViewStatus } from "@/components/messages/use-send-view-status";
 import { MailingListBanner } from "@/components/messages/mailing-list-banner";
 import { useMailingListBanner } from "@/components/messages/use-mailing-list-banner";
+import { StatusPage } from "@/components/status-page";
 
 const EMPTY_ATTACHMENTS: MessageAttachment[] = [];
 
@@ -289,9 +290,7 @@ function MessageDetailContent({ messageId }: { messageId: string }) {
 
   if (!message) {
     return (
-      <p className="px-6 py-4 text-sm text-neutral-500">
-        {data?.error ?? t("message.notFound")}
-      </p>
+      <StatusPage fill={false} title={t("message.notFound")} body={data?.error && data.error !== t("message.notFound") ? data.error : undefined} />
     );
   }
 

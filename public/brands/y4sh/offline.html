@@ -1,0 +1,33 @@
+<!doctype html>
+<!-- y4sh brand variant of public/offline.html; copied over it at build time when BRAND=y4sh (vite.config.ts).
+     English only on purpose: served from the service worker cache while offline, outside the app's i18n. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#060b18">
+<title>Offline - y4sh mail</title>
+<style>
+:root { color-scheme: light dark; --bg: #e8eefc; --fg: #0a1430; --muted: #4a5674; --btn: #355ec2; --btn-fg: #fff; --card: rgb(247 249 253 / .72); --edge: rgb(255 255 255 / .85); --field: radial-gradient(60vw 50vh at 12% 8%, #c4d8ff, transparent 70%), radial-gradient(55vw 55vh at 92% 18%, #9dbdff, transparent 70%); }
+@media (prefers-color-scheme: dark) { :root { --bg: #060b18; --fg: #e4ebfa; --muted: #98a6c4; --btn: #8fb8ff; --btn-fg: #06122b; --card: rgb(13 21 40 / .7); --edge: rgb(160 190 255 / .2); --field: radial-gradient(60vw 50vh at 12% 8%, #193479, transparent 70%), radial-gradient(55vw 55vh at 92% 18%, #355ec2, transparent 70%); } }
+@media (prefers-reduced-transparency: reduce) { :root { --card: Canvas; } }
+html, body { margin: 0; min-height: 100%; background: var(--bg) var(--field) fixed; color: var(--fg); font: 16px/1.5 Geist, system-ui, -apple-system, "Segoe UI", sans-serif; }
+body { display: flex; min-height: 100dvh; align-items: center; justify-content: center; padding: env(safe-area-inset-top) max(16px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(16px, env(safe-area-inset-left)); box-sizing: border-box; }
+main { max-width: 360px; text-align: center; padding: 32px 28px; border-radius: 24px; background: var(--card); border: 1px solid var(--edge); -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%); }
+svg { width: 72px; height: 72px; }
+h1 { font-size: 20px; margin: 16px 0 8px; font-weight: 600; }
+p { margin: 0 0 20px; color: var(--muted); }
+button { font: inherit; min-height: 44px; padding: 10px 22px; border: 0; border-radius: 14px; background: var(--btn); color: var(--btn-fg); cursor: pointer; font-weight: 600; }
+button:focus-visible { outline: 3px solid var(--btn); outline-offset: 3px; }
+</style>
+</head>
+<body>
+<main>
+<svg viewBox="0 0 1024 1024" aria-hidden="true"><rect width="1024" height="1024" rx="230" fill="#0f2351"/><path fill="#fff" d="M273.21 692.90L225.44 692.90L225.44 640.45L258.69 640.45Q270.87 640.45 276.49 636.93Q282.11 633.42 285.85 624.52L291.01 610L271.80 610L183.76 371.63L255.41 371.63L313.02 544.44L366.87 371.63L438.53 371.63L342.05 646.53Q333.62 671.35 317.70 682.13Q301.78 692.90 273.21 692.90M677.37 622.65L606.18 622.65L606.18 559.43L440.87 559.43L440.87 502.76L592.60 290.14L677.37 290.14L677.37 499.48L716.24 499.48L716.24 559.43L677.37 559.43L677.37 622.65M606.18 377.72L516.27 499.48L606.18 499.48"/><circle cx="812.2" cy="634.9" r="58" fill="#8fb8ff"/></svg>
+<h1>You are offline</h1>
+<p>y4sh mail cannot reach the server right now. Check your connection and try again.</p>
+<button type="button" onclick="location.reload()">Try again</button>
+</main>
+</body>
+</html>

@@ -51,7 +51,7 @@ export function TemplateMenu({ onApply, onNew }: TemplateMenuProps) {
 										aria-label={t("template.delete")}
 										onPointerDown={(event) => event.stopPropagation()}
 										onClick={(event) => { event.stopPropagation(); void remove(template.id); }}
-										className="shrink-0 rounded p-1 text-neutral-400 opacity-0 hover:text-red-600 group-hover:opacity-100 group-focus:opacity-100"
+										className="shrink-0 rounded p-1 text-neutral-400 opacity-0 max-md:opacity-100 max-md:p-3 [@media(hover:none)]:opacity-100 focus-visible:opacity-100 hover:text-red-600 group-hover:opacity-100 group-focus:opacity-100"
 									>
 										<Trash2 className="h-3.5 w-3.5" />
 									</button>

@@ -3,13 +3,14 @@ import { getDb } from "@/db";
 import { appSettings } from "@/db/schema";
 import { APP_SETTINGS_ID } from "@/lib/branding/service";
 import { getEnvAsync } from "@/lib/cloudflare";
+import { brand } from "@/lib/brand";
 import { getLicenseEntitlements } from "@/lib/licenses/service";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 async function getDefaultIcon(env: CloudflareEnv): Promise<Response> {
-	const asset = await env.ASSETS.fetch("https://mailflare.local/icon-96.png");
+	const asset = await env.ASSETS.fetch(`https://mailflare.local${brand.icons.icon96}`);
 	const headers = new Headers(asset.headers);
 	// The asset binding defaults to revalidation; this endpoint uses a versioned URL on changes.
 	if (asset.ok) headers.set("Cache-Control", "public, max-age=3600");

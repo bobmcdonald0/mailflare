@@ -359,11 +359,11 @@ export function MessageInviteCard({ messageId, hasCalendarAttachment, className 
 		const answer = currentInvite.attendees?.[0];
 		const key = { ACCEPTED: "invite.reply.accepted", TENTATIVE: "invite.reply.tentative", DECLINED: "invite.reply.declined" }[answer?.status ?? ""];
 		return (
-			<section className={clsx("rounded-xl bg-[#f0f4f8] p-4", className)}>
+			<section className={clsx("rounded-xl bg-neutral-50 p-4", className)}>
 				<div className="flex items-start gap-3">
 					<CalendarDays className="mt-0.5 h-5 w-5 shrink-0 text-blue-600" />
 					<div className="min-w-0 flex-1">
-						<p className="text-[11px] font-medium uppercase text-neutral-500">{t("invite.reply.heading")}</p>
+						<p className="text-xs font-medium uppercase text-neutral-500">{t("invite.reply.heading")}</p>
 						<h2 className="mt-0.5 break-words text-sm font-semibold text-neutral-900">{currentInvite.title}</h2>
 						{answer && key && <p className="mt-1 text-xs text-neutral-700">{t(key as Parameters<typeof t>[0], { guest: answer.email })}</p>}
 					</div>
@@ -395,11 +395,11 @@ export function MessageInviteCard({ messageId, hasCalendarAttachment, className 
 	const receiptPrev = receipt?.prev ?? null;
 
 	return (
-		<section className={clsx("rounded-xl bg-[#f0f4f8] p-4", className)}>
+		<section className={clsx("rounded-xl bg-neutral-50 p-4", className)}>
 			<div className="flex items-start gap-3">
 				<CalendarDays className="mt-0.5 h-5 w-5 shrink-0 text-blue-600" />
 				<div className="min-w-0 flex-1">
-					<p className="text-[11px] font-medium uppercase text-neutral-500">{cancelled ? t("invite.cancelled") : t("invite.heading")}</p>
+					<p className="text-xs font-medium uppercase text-neutral-500">{cancelled ? t("invite.cancelled") : t("invite.heading")}</p>
 					<h2 className="mt-0.5 break-words text-sm font-semibold text-neutral-900">{currentInvite.title}</h2>
 					<p className="mt-1 text-xs text-neutral-700">{when}</p>
 					{currentInvite.recurrenceId && (
@@ -451,7 +451,7 @@ export function MessageInviteCard({ messageId, hasCalendarAttachment, className 
 								{receiptNote && <> · <span>“{snippet(receiptNote)}”</span></>}
 								{receiptPrev && <> {t("invite.wasPrev", { action: actionLabel(receiptPrev) })}</>}
 							</p>
-							<p className="text-[11px] text-neutral-500">{t("invite.changeHint")}</p>
+							<p className="text-xs text-neutral-500">{t("invite.changeHint")}</p>
 						</div>
 					)}
 				</div>
@@ -476,7 +476,7 @@ export function MessageInviteCard({ messageId, hasCalendarAttachment, className 
 							<input type="checkbox" checked={dialogNotify} onChange={(event) => setDialogNotifyAndPersist(event.target.checked)} className="h-3.5 w-3.5 rounded accent-blue-600" />
 							{t("invite.notifyByEmail")}
 						</label>
-						<p className="text-[11px] text-neutral-500">{t("invite.notifyHint")}</p>
+						<p className="text-xs text-neutral-500">{t("invite.notifyHint")}</p>
 					</div>
 					<textarea value={dialogNote} onChange={(event) => setDialogNote(event.target.value)} maxLength={500} rows={2} placeholder={t("invite.notePlaceholder")} className="w-full rounded-lg border border-neutral-200 bg-white p-2 text-xs text-neutral-900 placeholder:text-neutral-400 focus:border-blue-500 focus:outline-none" />
 					<div className="flex justify-end gap-2">
@@ -499,7 +499,7 @@ export function MessageInviteCard({ messageId, hasCalendarAttachment, className 
 					</div>
 					<label className="flex items-center gap-2 text-sm text-neutral-700">
 						<span>{t("invite.rsvp")}:</span>
-						<select value={proposalRsvp} onChange={(event) => setProposalRsvp(event.target.value as InviteResponse)} className="rounded-lg border border-neutral-200 bg-white px-2 py-1 text-sm text-neutral-900 focus:border-blue-500 focus:outline-none">
+						<select value={proposalRsvp} onChange={(event) => setProposalRsvp(event.target.value as InviteResponse)} className="rounded-lg border border-neutral-200 bg-white px-2 py-1 text-base md:text-sm text-neutral-900 focus:border-blue-500 focus:outline-none">
 							<option value="accepted">{t("invite.accept")}</option>
 							<option value="tentative">{t("invite.maybe")}</option>
 							<option value="declined">{t("invite.decline")}</option>
@@ -508,13 +508,13 @@ export function MessageInviteCard({ messageId, hasCalendarAttachment, className 
 					<div className="grid grid-cols-2 gap-2">
 						<label className="space-y-1 text-xs text-neutral-700">
 							<span>{t("invite.starts")}</span>
-							<input type="date" value={proposalStartDate} onChange={(event) => setProposalStartDate(event.target.value)} className="w-full rounded-lg border border-neutral-200 bg-white px-2 py-1 text-sm text-neutral-900 focus:border-blue-500 focus:outline-none" />
-							<input type="time" value={proposalStartTime} onChange={(event) => setProposalStartTime(event.target.value)} className="w-full rounded-lg border border-neutral-200 bg-white px-2 py-1 text-sm text-neutral-900 focus:border-blue-500 focus:outline-none" />
+							<input type="date" value={proposalStartDate} onChange={(event) => setProposalStartDate(event.target.value)} className="w-full rounded-lg border border-neutral-200 bg-white px-2 py-1 text-base md:text-sm text-neutral-900 focus:border-blue-500 focus:outline-none" />
+							<input type="time" value={proposalStartTime} onChange={(event) => setProposalStartTime(event.target.value)} className="w-full rounded-lg border border-neutral-200 bg-white px-2 py-1 text-base md:text-sm text-neutral-900 focus:border-blue-500 focus:outline-none" />
 						</label>
 						<label className="space-y-1 text-xs text-neutral-700">
 							<span>{t("invite.ends")}</span>
-							<input type="date" value={proposalEndDate} onChange={(event) => setProposalEndDate(event.target.value)} className="w-full rounded-lg border border-neutral-200 bg-white px-2 py-1 text-sm text-neutral-900 focus:border-blue-500 focus:outline-none" />
-							<input type="time" value={proposalEndTime} onChange={(event) => setProposalEndTime(event.target.value)} className="w-full rounded-lg border border-neutral-200 bg-white px-2 py-1 text-sm text-neutral-900 focus:border-blue-500 focus:outline-none" />
+							<input type="date" value={proposalEndDate} onChange={(event) => setProposalEndDate(event.target.value)} className="w-full rounded-lg border border-neutral-200 bg-white px-2 py-1 text-base md:text-sm text-neutral-900 focus:border-blue-500 focus:outline-none" />
+							<input type="time" value={proposalEndTime} onChange={(event) => setProposalEndTime(event.target.value)} className="w-full rounded-lg border border-neutral-200 bg-white px-2 py-1 text-base md:text-sm text-neutral-900 focus:border-blue-500 focus:outline-none" />
 						</label>
 					</div>
 					{proposalError && <p role="alert" className="text-xs text-red-600">{proposalError}</p>}
@@ -534,7 +534,7 @@ export function MessageInviteCard({ messageId, hasCalendarAttachment, className 
 
 function InviteCardSkeleton({ className }: { className?: string }) {
 	return (
-		<section aria-busy="true" className={clsx("rounded-xl bg-[#f0f4f8] p-4", className)}>
+		<section aria-busy="true" className={clsx("rounded-xl bg-neutral-50 p-4", className)}>
 			<div className="flex items-start gap-3">
 				<Skeleton className="mt-0.5 h-5 w-5 shrink-0 rounded-md" />
 				<div className="min-w-0 flex-1 space-y-2">

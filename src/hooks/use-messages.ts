@@ -210,6 +210,12 @@ export function useMessages(
 		offset: initialPage?.offset ?? filters?.offset ?? 0,
 	});
 	const [isLoading, setIsLoading] = useState(enabled && !initialPage);
+	// The error belongs to one list (folder, mailbox, filters): switching lists hides it without an effect-time reset.
+	const [errorKey, setErrorKey] = useState<string | null>(null);
+	const currentListKey = getListMembershipKey(getMessageQueryParams(folder, mailboxId, filters, folderId));
+	const loadError = errorKey === currentListKey;
+	const [retryNonce, setRetryNonce] = useState(0);
+	const retry = useCallback(() => { setErrorKey(null); setRetryNonce((value) => value + 1); }, []);
 	const listRef = useRef(list);
 	useEffect(() => {
 		listRef.current = list;
@@ -240,7 +246,12 @@ export function useMessages(
 						limit: data.limit ?? filters?.limit ?? 25,
 						offset: data.offset ?? filters?.offset ?? 0,
 					});
+					setErrorKey(null);
 				}
+			} catch (error) {
+				// Keep the rows already painted; only an empty list becomes an error state.
+				if (!cancelled && currentRequest === requestNumber) setErrorKey(listKey);
+				throw error;
 			} finally {
 				if (!cancelled && currentRequest === requestNumber) setIsLoading(false);
 			}
@@ -386,7 +397,7 @@ export function useMessages(
 			unsubscribePending();
 			if (refreshTimer) window.clearTimeout(refreshTimer);
 		};
-	}, [enabled, filters?.group, filters?.limit, filters?.offset, filters?.query, filters?.read, filters?.title, folder, folderId, mailboxId]);
+	}, [enabled, filters?.group, filters?.limit, filters?.offset, filters?.query, filters?.read, filters?.title, folder, folderId, mailboxId, retryNonce]);
 
-	return { messages: list.messages, unreadCount, isLoading, total: list.total, limit: list.limit, offset: list.offset, updateMessages };
+	return { messages: list.messages, unreadCount, isLoading, loadError, retry, total: list.total, limit: list.limit, offset: list.offset, updateMessages };
 }

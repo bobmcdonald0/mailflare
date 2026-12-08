@@ -43,7 +43,9 @@ test("manifest keeps the existing any-purpose icons", async () => {
 test("manifest theme_color matches the light viewport theme colour", async () => {
 	const manifest = await loadManifest();
 	const layout = readFileSync(join(root, "src/app/layout.tsx"), "utf8");
-	const light = layout.match(/prefers-color-scheme: light\)", color: "(#[0-9a-f]{6})"/i)?.[1];
+	// The viewport colour comes from the brand registry; this manifest build is the default (lilly) brand.
+	assert.match(layout, /prefers-color-scheme: light\)", color: brand\.themeColor\.light/);
+	const light = readFileSync(join(root, "src/lib/brand.ts"), "utf8").match(/const lilly: Brand = \{[\s\S]*?themeColor: \{ light: "(#[0-9a-f]{6})"/i)?.[1];
 	assert.ok(light);
 	assert.equal(manifest.theme_color, light);
 });

@@ -32,6 +32,7 @@ import type {
 import type { Translator } from "@/lib/i18n/utils";
 import type { TranslationKey } from "@/lib/i18n/types";
 import { cn } from "@/lib/utils";
+import { useFlipList } from "@/hooks/use-flip-list";
 
 const ACTION_LABELS: Record<ReversibleMessageAction, TranslationKey> = {
 	archive: "undo.label.archive",
@@ -214,6 +215,8 @@ export function UndoToasts() {
 	const { t } = useLanguage();
 	const toasts = useSyncExternalStore(subscribeUndoToasts, getUndoToasts, () => EMPTY_TOASTS);
 	const announcements = useSyncExternalStore(subscribeUndoToasts, getUndoAnnouncements, () => EMPTY_ANNOUNCEMENTS);
+	// Rich motion: toasts rise in, neighbours close up, a dismissed or undone toast sinks away (even the last one).
+	const regionRef = useFlipList<HTMLElement>(toasts.map((entry) => String(entry.id)), { enter: "bottom", exit: "down", ghost: "fixed" });
 	const holdState = useToastHolds();
 	const interactionHeld = (holdState & 1) !== 0;
 	const pauseHeld = holdState !== 0;
@@ -308,6 +311,7 @@ export function UndoToasts() {
 			</div>
 			{toasts.length > 0 && (
 				<section
+					ref={regionRef}
 					role="region"
 					aria-label={t("undo.region")}
 					tabIndex={0}

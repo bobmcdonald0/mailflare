@@ -83,6 +83,10 @@ export async function GET(request: Request) {
 	if (status) {
 		conditions.push(eq(messages.status, status));
 	}
+	// An all-mail search (scope=all) spans every folder except Trash and Spam.
+	if (url.searchParams.get("scope") === "all" && !status) {
+		conditions.push(notInArray(messages.status, ["trash", "spam"]));
+	}
 	// Composer templates are stored as messages but never listed; /api/templates serves their author.
 	conditions.push(ne(messages.status, "template"));
 	if (status === "received" && !folderId) {

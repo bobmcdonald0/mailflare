@@ -100,7 +100,7 @@ export function MessageDetailsPanel({ message, onClose, className }: MessageDeta
 			className={cn("overflow-hidden rounded-xl border border-neutral-200 bg-white text-xs", className)}
 		>
 			<header className="flex items-center justify-between gap-2 border-b border-neutral-100 bg-neutral-50/80 px-3 py-2">
-				<h2 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-neutral-500">
+				<h2 className="text-xs font-semibold uppercase tracking-[0.08em] text-neutral-500">
 					{t("message.detailsTitle")}
 				</h2>
 				{onClose && (
@@ -122,7 +122,7 @@ export function MessageDetailsPanel({ message, onClose, className }: MessageDeta
 				)}
 			>
 				<section aria-labelledby={messageSectionId}>
-					<h3 id={messageSectionId} className="text-[10px] font-semibold uppercase tracking-[0.08em] text-neutral-400">
+					<h3 id={messageSectionId} className="text-xs font-semibold uppercase tracking-[0.08em] text-neutral-400">
 						{t("message.detailsMessageSection")}
 					</h3>
 					<dl className="mt-2 space-y-2">
@@ -162,7 +162,7 @@ export function MessageDetailsPanel({ message, onClose, className }: MessageDeta
 
 				{message.direction === "inbound" && (
 					<section>
-						<h3 className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-neutral-400">
+						<h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-neutral-400">
 							<ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
 							{t("message.detailsAuthentication")}
 						</h3>
@@ -195,10 +195,10 @@ export function MessageDetailsPanel({ message, onClose, className }: MessageDeta
 								)}
 								{(hasPassingCheck || hasFailingCheck) && (
 									<div className="mt-3 rounded-lg bg-neutral-100/70 px-2.5 py-2">
-										<h4 className="text-[10px] font-semibold uppercase tracking-[0.08em] text-neutral-500">
+										<h4 className="text-xs font-semibold uppercase tracking-[0.08em] text-neutral-500">
 											{t("message.detailsExplanationTitle")}
 										</h4>
-										<div className="mt-1 space-y-1 text-[11px] leading-snug text-neutral-600">
+										<div className="mt-1 space-y-1 text-xs leading-snug text-neutral-600">
 											{hasPassingCheck && <p>{t("message.detailsAuthenticationNote")}</p>}
 											{hasFailingCheck && <p>{t("message.detailsAuthenticationFailureNote")}</p>}
 										</div>

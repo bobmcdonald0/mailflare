@@ -7,6 +7,7 @@ import { getRequestLocale, loadServerMessages } from "@/lib/i18n/server";
 import { sidebarBootstrapScript } from "@/components/sidebar-state-utils";
 import { themeBootstrapScript } from "@/components/theme-utils";
 import { getHomeBranding } from "./home-server-utils";
+import { brand } from "@/lib/brand";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -19,12 +20,12 @@ const geistMono = Geist_Mono({
 	subsets: ["latin"],
 });
 
-// Colours are the --background tokens in globals.css (light #f6f8fc, dark #202124).
+// Colours come from the brand (src/lib/brand.ts), matching the --background tokens (Lilly: light #f6f8fc, dark #202124).
 // viewportFit "cover" lets the shell reach the notch and home indicator; the env(safe-area-inset-*) padding keeps content clear of them.
 export const viewport: Viewport = {
 	themeColor: [
-		{ media: "(prefers-color-scheme: light)", color: "#f6f8fc" },
-		{ media: "(prefers-color-scheme: dark)", color: "#202124" },
+		{ media: "(prefers-color-scheme: light)", color: brand.themeColor.light },
+		{ media: "(prefers-color-scheme: dark)", color: brand.themeColor.dark },
 	],
 	viewportFit: "cover",
 };
@@ -33,12 +34,12 @@ export async function generateMetadata(): Promise<Metadata> {
 	const { appName } = await getHomeBranding();
 	return {
 		title: appName,
-		description: "Multi-tenant email on Cloudflare",
-		icons: { icon: "/api/branding/icon", apple: "/apple-touch-icon.png" },
+		description: brand.description,
+		icons: { icon: "/api/branding/icon", apple: brand.icons.appleTouch },
 		appleWebApp: {
 			capable: true,
 			title: appName,
-			statusBarStyle: "default",
+			statusBarStyle: brand.statusBarStyle,
 		},
 		robots: {
 			index: false,
@@ -62,11 +63,12 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
 	const messages = locale === DEFAULT_LOCALE ? undefined : await loadServerMessages(locale);
 	const branding = await getHomeBranding();
 	return (
-		<html lang={locale} dir={getDirection(locale)} data-remote-image-proxy="enabled" suppressHydrationWarning>
+		<html lang={locale} dir={getDirection(locale)} data-remote-image-proxy="enabled" data-brand={brand.id} data-motion={brand.richMotion ? "rich" : undefined} suppressHydrationWarning>
 			<head>
 				<script dangerouslySetInnerHTML={{ __html: sidebarBootstrapScript }} />
 				<script dangerouslySetInnerHTML={{ __html: themeBootstrapScript }} />
 				<link rel="icon" href="/api/branding/icon"></link>
+				{brand.id !== "lilly" && <link rel="icon" href={brand.icons.favicon} sizes="any" />}
 			</head>
 			<body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
 				<LanguageProvider initialLocale={locale} initialMessages={messages}><Providers initialBranding={branding}>{children}</Providers></LanguageProvider>

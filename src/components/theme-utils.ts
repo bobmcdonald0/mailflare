@@ -1,3 +1,5 @@
+import { brand } from "@/lib/brand";
+
 export type ThemePreference = "light" | "dark" | "system";
 
 export const THEME_STORAGE_KEY = "mailflare-theme";
@@ -12,6 +14,8 @@ export const themeBootstrapScript = `(() => {
 		const dark = preference === "dark" || (preference === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
 		document.documentElement.classList.toggle("dark", dark);
 		document.documentElement.classList.toggle("light", !dark);
+		const color = dark ? ${JSON.stringify(brand.themeColor.dark)} : ${JSON.stringify(brand.themeColor.light)};
+		document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => { meta.removeAttribute("media"); meta.setAttribute("content", color); });
 	} catch {}
 })();`;
 
@@ -40,6 +44,17 @@ export function applyTheme(preference: ThemePreference): void {
 	const dark = resolveTheme(preference) === "dark";
 	document.documentElement.classList.toggle("dark", dark);
 	document.documentElement.classList.toggle("light", !dark);
+	syncThemeColor(dark);
+}
+
+// The viewport meta follows the OS scheme (media queries), so an in-app choice that differs from it
+// would leave the status bar the wrong colour. Drop the media condition and set the resolved colour.
+function syncThemeColor(dark: boolean): void {
+	const color = dark ? brand.themeColor.dark : brand.themeColor.light;
+	document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+		meta.removeAttribute("media");
+		meta.setAttribute("content", color);
+	});
 }
 
 export function saveThemePreference(preference: ThemePreference): void {

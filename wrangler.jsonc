@@ -38,7 +38,7 @@
 		},
 	],
 	"routes": [{ "pattern": "mail.y4sh.dev", "custom_domain": true }],
-	"vars": { "APP_URL": "https://mail.y4sh.dev", "CF_EMAIL_WORKER_NAME": "y4sh-mail" },
+	"vars": { "BRAND": "y4sh", "NEXT_PUBLIC_BRAND": "y4sh", "APP_URL": "https://mail.y4sh.dev", "CF_EMAIL_WORKER_NAME": "y4sh-mail" },
 	"triggers": {
 		"crons": ["0 2 * * *", "*/5 * * * *"],
 	},

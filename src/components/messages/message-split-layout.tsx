@@ -12,6 +12,7 @@ import { readColumnWidth, readInitialColumnWidth, saveColumnWidth } from "@/comp
 import { ResizeHandle } from "@/components/ui/resize-handle";
 import { BulkMessageActionBar } from "./bulk-message-action-bar";
 import { MessageFolderPage } from "./message-folder-page";
+import { RouteViewTransition } from "@/components/motion/route-view-transition";
 import { MessageDetailNavigationProvider } from "./message-detail-navigation";
 import { MessageListStateContext } from "./message-list-state";
 import { MessageListVisibilityContext } from "./message-list-visibility";
@@ -173,7 +174,7 @@ export function MessageSplitLayout({
 										onClearSelection={() => setSelectedMessages([])}
 									/>
 								)}
-								{children}
+								<RouteViewTransition name="motion-reader" className="motion-reader">{children}</RouteViewTransition>
 							</section>
 						</MessageDetailNavigationProvider>
 					</MessageListVisibilityContext.Provider>
