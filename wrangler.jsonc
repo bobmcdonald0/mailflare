@@ -1,6 +1,6 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
-	"name": "mailflare",
+	"name": "y4sh-mail",
 	"main": "./worker.ts",
 	"compatibility_date": "2026-05-20",
 	"keep_vars": true,
@@ -18,7 +18,7 @@
 	"services": [
 		{
 			"binding": "WORKER_SELF_REFERENCE",
-			"service": "mailflare",
+			"service": "y4sh-mail",
 		},
 	],
 	"durable_objects": {
@@ -37,13 +37,15 @@
 			],
 		},
 	],
+	"routes": [{ "pattern": "mail.y4sh.dev", "custom_domain": true }],
+	"vars": { "APP_URL": "https://mail.y4sh.dev", "CF_EMAIL_WORKER_NAME": "y4sh-mail" },
 	"triggers": {
 		"crons": ["0 2 * * *", "*/5 * * * *"],
 	},
 	"ratelimits": [
 		{
 			"name": "LOGIN_RATE_LIMIT",
-			"namespace_id": "1001",
+			"namespace_id": "2001",
 			"simple": {
 				"limit": 20,
 				"period": 60,
@@ -51,17 +53,17 @@
 		},
 		{
 			"name": "DEVICE_LOGIN_RATE_LIMIT",
-			"namespace_id": "1003",
+			"namespace_id": "2003",
 			"simple": { "limit": 10, "period": 60 },
 		},
 		{
 			"name": "DAV_RATE_LIMIT",
-			"namespace_id": "1004",
+			"namespace_id": "2004",
 			"simple": { "limit": 600, "period": 60 },
 		},
 		{
 			"name": "AGENT_RATE_LIMIT",
-			"namespace_id": "1002",
+			"namespace_id": "2002",
 			"simple": { "limit": 120, "period": 60 },
 		},
 	],
@@ -76,38 +78,38 @@
 			"remote": true,
 		},
 	],
-	"ai": { "binding": "AI", "remote": true },
 	"d1_databases": [
 		{
 			"binding": "DB",
-			"database_name": "mailflare",
+			"database_name": "y4sh-mail",
+			"database_id": "452ecc5f-6915-4619-b5eb-f5b170f4b46f",
 			"migrations_dir": "drizzle/migrations",
 		},
 	],
 	"r2_buckets": [
 		{
 			"binding": "BUCKET",
-			"bucket_name": "mailflare-raw",
+			"bucket_name": "y4sh-mail-raw",
 		},
 	],
 	"queues": {
 		"producers": [
 			{
 				"binding": "INBOUND_QUEUE",
-				"queue": "mailflare-inbound",
+				"queue": "y4sh-mail-inbound",
 			},
 			{
 				"binding": "OUTBOUND_QUEUE",
-				"queue": "mailflare-outbound",
+				"queue": "y4sh-mail-outbound",
 			},
 			{
 				"binding": "AGENT_QUEUE",
-				"queue": "mailflare-agent",
+				"queue": "y4sh-mail-agent",
 			},
 		],
 		"consumers": [
 			{
-				"queue": "mailflare-inbound",
+				"queue": "y4sh-mail-inbound",
 				"max_batch_size": 5,
 				// New mail should reach the inbox at once; do not wait up to 5 s for a batch to fill.
 				"max_batch_timeout": 1,
@@ -116,14 +118,14 @@
 				"max_retries": 12,
 			},
 			{
-				"queue": "mailflare-outbound",
+				"queue": "y4sh-mail-outbound",
 				"max_batch_size": 5,
 				// Sends wait out the undo window already; do not also wait for a batch to fill.
 				"max_batch_timeout": 1,
 				"max_retries": 3,
 			},
 			{
-				"queue": "mailflare-agent",
+				"queue": "y4sh-mail-agent",
 				"max_batch_size": 1,
 				"max_retries": 3,
 			},
