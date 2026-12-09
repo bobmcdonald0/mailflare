@@ -56,7 +56,7 @@ function toRow(id: string, userId: string, color: string, event: ImportEvent): C
 
 /**
  * Decides which events to insert. A UID that already arrived as an emailed invitation, or names one of the user's own
- * Mailflare events, is skipped whole. Otherwise each event is skipped on its own when its import id exists, so an
+ * y4sh mail events, is skipped whole. Otherwise each event is skipped on its own when its import id exists, so an
  * import that stopped half way finishes on the next run. Imported rows carry no mailbox, invitation sender or response
  * status: later edits never email anyone and mail can never change them.
  */

@@ -1,5 +1,6 @@
 "use client";
 
+import { brand } from "@/lib/brand";
 import Link from "next/link";
 import { BadgeDollarSign, Bot, Globe2, KeyRound, Mail, Palette, Users } from "@/components/icons";
 import { useLanguage } from "@/components/language-provider";
@@ -44,13 +45,13 @@ const sections: AdminSection[] = [
 		icon: Palette,
 		permission: "primary",
 	},
-	{
+	...(brand.id === "lilly" ? [{
 		href: "/licenses",
-		titleKey: "admin.nav.licenses",
-		descriptionKey: "admin.section.licenses",
+		titleKey: "admin.nav.licenses" as const,
+		descriptionKey: "admin.section.licenses" as const,
 		icon: BadgeDollarSign,
-		permission: "primary",
-	},
+		permission: "primary" as const,
+	}] : []),
 	{
 		href: "/accounts",
 		titleKey: "admin.nav.accounts",

@@ -34,19 +34,19 @@ export function SidebarFooter() {
   );
 }
 
-/** The "Powered by Mailflare vX" credit, shared by the mail and Drive sidebars. */
+/** Source of the running code. The AGPL requires this attribution and link, so it stays on a user-visible surface. */
+export const SOURCE_URL = "https://github.com/bobmcdonald0/mailflare";
+
+/** The version and licence credit ("y4sh mail, based on y4sh mail (AGPL)") shared by the mail and Drive sidebars. */
 export function PoweredBy({ className = "px-1" }: { className?: string }) {
 	const { t } = useLanguage();
 	return (
       <p className={`${className} text-xs text-neutral-500`}>
-        {t("navigation.poweredBy")}{" "}
-        <a
-          href={`https://mailflare.co/?ref=${typeof window !== "undefined" ? location.hostname : ""}&v=${packageJson.version}`}
-          target="_blank"
-          className="hover:underline text-neutral-500"
-          rel="noreferrer"
-        >
-          Mailflare v{packageJson.version}
+        y4sh mail v{packageJson.version}
+        {" · "}
+        {t("about.licenseNotice")}{" "}
+        <a href={SOURCE_URL} target="_blank" className="hover:underline text-neutral-500" rel="noreferrer">
+          {t("about.sourceCode")}
         </a>
       </p>
 	);

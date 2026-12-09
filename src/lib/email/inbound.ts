@@ -78,20 +78,20 @@ export async function processInboundMessage(
 
 	if (!decision) {
 		console.warn(`No routing for inbound address: ${payload.to}`);
-		await dropRaw(`Not stored in Mailflare: no mailbox or alias for ${payload.to}.`);
+		await dropRaw(`Not stored in y4sh mail: no mailbox or alias for ${payload.to}.`);
 		return;
 	}
 
 	if (decision.action === "reject") {
 		console.warn(`Rejected inbound: ${payload.to}`);
-		await dropRaw("Not stored in Mailflare: rejected by a routing rule.");
+		await dropRaw("Not stored in y4sh mail: rejected by a routing rule.");
 		return;
 	}
 
 	// A forward decision reaches the queue when the rule keeps a copy or the forward
 	// failed; either way it is stored if there is a mailbox to store it in.
 	if (!decision.mailbox) {
-		await dropRaw("Not stored in Mailflare: the routing rule has no mailbox.");
+		await dropRaw("Not stored in y4sh mail: the routing rule has no mailbox.");
 		return;
 	}
 	const [stored] = await db.select({ id: messages.id }).from(messages).where(and(
@@ -433,7 +433,7 @@ export async function getMessageMetadataForUser(env: CloudflareEnv, user: Sessio
 	};
 }
 
-/** Posts mail that Mailflare will not store (no mailbox, rejected, forwarded) to Discord, parsed from the raw MIME. */
+/** Posts mail that y4sh mail will not store (no mailbox, rejected, forwarded) to Discord, parsed from the raw MIME. */
 async function postUnstoredMail(env: CloudflareEnv, payload: InboundQueueMessage, note: string): Promise<void> {
 	if (!env.DISCORD_BOT_TOKEN || !env.DISCORD_MAIL_CHANNEL_ID) return;
 	try {

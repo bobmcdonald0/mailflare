@@ -1,5 +1,6 @@
 "use client";
 
+import { brand } from "@/lib/brand";
 import {
   DatabaseBackup,
   Globe2,
@@ -72,7 +73,8 @@ const sections: { id?: string; labelKey?: TranslationKey; links: AdminNavLink[] 
     labelKey: "admin.nav.product",
     links: [
       { href: "/branding", labelKey: "admin.nav.branding", icon: Palette, permission: "primary" },
-      { href: "/licenses", labelKey: "admin.nav.licenses", icon: BadgeDollarSign, permission: "primary" },
+      // Upstream licence storefront: not offered on a personal instance.
+      ...(brand.id === "lilly" ? [{ href: "/licenses", labelKey: "admin.nav.licenses" as const, icon: BadgeDollarSign, permission: "primary" as const }] : []),
     ],
   },
 ];
